@@ -3,6 +3,7 @@ import { ListTodo, Wallet, ArrowUpDown, Layers, Trash2, ChevronDown } from 'luci
 import type { Tournament } from '../types';
 import { RoomBadge } from './RoomBadge';
 import { getRoomCurrency, getUniqueId, parseNum } from '../utils';
+import type { GridConstraints } from '../utils/gridConstraints';
 
 type SortOrder = 'time' | 'buyin' | 'ev' | 'tier';
 type Props = {
@@ -18,6 +19,9 @@ type Props = {
   gridEndTime: string;
   gridVariance: { label: string; color: string };
   gridPeakTables: { max: number; timeStr: string };
+  gridConstraints: GridConstraints;
+  onGridConstraintsChange: (constraints: GridConstraints) => void;
+  gridConstraintMessage: string;
   openFinishModal: () => void;
   sortOrder: SortOrder;
   setSortOrder: Dispatch<SetStateAction<SortOrder>>;
@@ -39,7 +43,7 @@ type Props = {
 };
 
 export function GridPanel(props: Props) {
-  const { grid, onSaveNamedGrid, onLoadNamedGrids, onSelectSavedGrid, onCloseSavedGrids, savedGrids, isSavedGridsOpen, savedGridsLoading, totalEV, gridEndTime, gridVariance, gridPeakTables, openFinishModal, sortOrder, setSortOrder,
+  const { grid, onSaveNamedGrid, onLoadNamedGrids, onSelectSavedGrid, onCloseSavedGrids, savedGrids, isSavedGridsOpen, savedGridsLoading, totalEV, gridEndTime, gridVariance, gridPeakTables, gridConstraints, onGridConstraintsChange, gridConstraintMessage, openFinishModal, sortOrder, setSortOrder,
     groupByRoom, setGroupByRoom, clearGrid, activeGridRooms, gridActiveRoom, setGridActiveRoom,
     isGridRoomsOpen, setIsGridRoomsOpen, gridDropdownRef, displayGrid, filteredGridBySelectedRoom,
     gridListRef, getRoomStyle, renderGridCard, setActiveTab } = props;
@@ -66,6 +70,20 @@ export function GridPanel(props: Props) {
             <span>Дисперсия: <b className={gridVariance.color}>{gridVariance.label}</b></span>
             <span>Пик: <b className="text-cyan-400">{gridPeakTables.max} шт (~{gridPeakTables.timeStr})</b></span>
           </div>
+
+          <div className="grid grid-cols-3 gap-2 border-t border-slate-800/80 pt-3">
+            <label className="text-[9px] font-bold text-slate-500">Макс. одновременно
+              <input type="number" min="0" step="1" value={gridConstraints.maxConcurrentTournaments || ''} onChange={event => onGridConstraintsChange({ ...gridConstraints, maxConcurrentTournaments: Math.max(0, Math.floor(Number(event.target.value) || 0)) })} placeholder="Без лимита" className="mt-1 w-full rounded-lg border border-slate-800 bg-slate-950 px-2 py-2 text-xs font-bold text-white outline-none focus:border-cyan-500" />
+            </label>
+            <label className="text-[9px] font-bold text-slate-500">Бай-ин на рум
+              <input type="number" min="0" step="0.5" value={gridConstraints.maxBuyinPerRoom || ''} onChange={event => onGridConstraintsChange({ ...gridConstraints, maxBuyinPerRoom: Math.max(0, Number(event.target.value) || 0) })} placeholder="Без лимита" className="mt-1 w-full rounded-lg border border-slate-800 bg-slate-950 px-2 py-2 text-xs font-bold text-white outline-none focus:border-cyan-500" />
+            </label>
+            <label className="text-[9px] font-bold text-slate-500">Оценка длительности, ч
+              <input type="number" min="0.25" max="24" step="0.25" value={gridConstraints.assumedDurationHours} onChange={event => onGridConstraintsChange({ ...gridConstraints, assumedDurationHours: Math.min(24, Math.max(0.25, Number(event.target.value) || 4)) })} className="mt-1 w-full rounded-lg border border-slate-800 bg-slate-950 px-2 py-2 text-xs font-bold text-white outline-none focus:border-cyan-500" />
+            </label>
+          </div>
+          <p className="px-1 text-[9px] leading-relaxed text-slate-500">0 отключает лимит. Бай-ин суммируется отдельно по каждому руму и в его валюте. Для турниров без длительности используется указанная оценка.</p>
+          {gridConstraintMessage && <div role="status" className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-[10px] leading-relaxed text-amber-200">{gridConstraintMessage}</div>}
         </div>
 
         <div className="grid grid-cols-2 gap-2">
