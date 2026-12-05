@@ -77,7 +77,7 @@ export function SearchTournamentCard({
           {isOverlay && <Flame size={12} className="inline-block ml-1.5 text-orange-500 animate-pulse mb-0.5" />}
         </div>
         <div className="flex items-center justify-between text-[11px] pt-1.5 border-t border-slate-800/60 text-slate-400">
-          <span className="font-black text-emerald-400">{getRoomCurrency(t.room)}{t.buyin}</span>
+          <span className="font-black text-emerald-400">{getRoomCurrency(t.room, t.currency)}{t.buyin}</span>
           <FormatBadges name={t.name} compact />
           <span>GTD: {t.gtd.includes('не задано') ? 'TBA' : `$${t.gtd}`}</span>
           <span className={`font-bold ${parseNum(t.ev_mtt) >= 0 ? 'text-blue-400' : 'text-rose-400'}`}>{parseNum(t.ev_mtt) > 0 ? '+' : ''}${t.ev_mtt}</span>
@@ -97,7 +97,7 @@ export function SearchTournamentCard({
           {isOverlay && <Flame size={12} className="inline-block ml-1.5 text-orange-500 animate-pulse mb-0.5" />}
         </div>
         <div className="flex items-center gap-4 shrink-0 text-right">
-          <span className="font-black text-emerald-400 w-16 text-left">{getRoomCurrency(t.room)}{t.buyin}</span>
+          <span className="font-black text-emerald-400 w-16 text-left">{getRoomCurrency(t.room, t.currency)}{t.buyin}</span>
           <span className="text-slate-400 w-20 text-left">{t.gtd.includes('не задано') ? 'TBA' : `$${t.gtd}`}</span>
           <div className="w-24 flex justify-center"><FormatBadges name={t.name} /></div>
           <span className={`font-bold w-16 text-right ${parseNum(t.ev_mtt) >= 0 ? 'text-blue-400' : 'text-rose-400'}`}>{parseNum(t.ev_mtt) > 0 ? '+' : ''}${t.ev_mtt}</span>
