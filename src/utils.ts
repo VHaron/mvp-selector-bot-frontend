@@ -2,7 +2,11 @@ import type { Tournament } from './types';
 import { ROOMS } from './constants';
 
 export const getRoomCurrency = (roomName: string, currency?: string) => {
-  if (currency === 'USD') return '
+  if (currency === 'USD') return '$';
+  if (currency === 'EUR') return '€';
+  if (currency === 'RUB') return '₽';
+  if (currency === 'GBP') return '£';
+  const roomId = getRoomIdByName(roomName);
   return ['247', '250', '251'].includes(roomId || '') ? '€' : '$';
 };
 
