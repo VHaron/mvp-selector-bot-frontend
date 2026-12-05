@@ -16,12 +16,17 @@ function tier(tournament: Tournament) {
   return { id: 3, label: 'C', color: 'text-slate-500 bg-slate-800/40 border-slate-700/40' };
 }
 
-function sessionEndTime(items: Tournament[]) {
+function durationHours(item: Tournament, assumedHours: number) {
+  const parsed = Number.parseFloat((item.duration || '').replace(',', '.'));
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : assumedHours;
+}
+
+function sessionEndTime(items: Tournament[], assumedHours: number) {
   let latest = 0;
   items.forEach(item => {
-    if (!item.time_start || !item.duration) return;
+    if (!item.time_start) return;
     const start = getLocalTimeDate(item.time_start, item.day_week, item.room).getTime();
-    const end = start + parseFloat(item.duration.replace(',', '.')) * 60 * 60000;
+    const end = start + durationHours(item, assumedHours) * 60 * 60000;
     if (end > latest) latest = end;
   });
   if (!latest) return '--:--';
@@ -29,12 +34,12 @@ function sessionEndTime(items: Tournament[]) {
   return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
 }
 
-function peakTables(items: Tournament[]) {
+function peakTables(items: Tournament[], assumedHours: number) {
   const events: { time: number; type: number }[] = [];
   items.forEach(item => {
-    if (!item.time_start || !item.duration) return;
+    if (!item.time_start) return;
     const start = getLocalTimeDate(item.time_start, item.day_week, item.room).getTime();
-    const end = start + parseFloat(item.duration.replace(',', '.')) * 60 * 60000;
+    const end = start + durationHours(item, assumedHours) * 60 * 60000;
     events.push({ time: start, type: 1 }, { time: end, type: -1 });
   });
   events.sort((a, b) => a.time === b.time ? a.type - b.type : a.time - b.time);
@@ -52,6 +57,7 @@ export function useTournamentGridModel(
   grid: Tournament[], selectedRooms: string[], sortOrder: SortOrder,
   groupByRoom: boolean, gridActiveRoom: string | null,
   isRoomAllowed: (roomName: string) => boolean,
+  assumedDurationHours = 4,
 ) {
   const sortedGrid = useMemo(() => [...grid]
     .filter(item => isRoomAllowed(item.room))
@@ -85,8 +91,8 @@ export function useTournamentGridModel(
 
   return {
     sortedGrid, displayGrid, activeGridRooms, filteredGridBySelectedRoom,
-    gridVariance, gridEndTime: useMemo(() => sessionEndTime(grid), [grid]),
-    gridPeakTables: useMemo(() => peakTables(grid), [grid]),
+    gridVariance, gridEndTime: useMemo(() => sessionEndTime(grid, assumedDurationHours), [grid, assumedDurationHours]),
+    gridPeakTables: useMemo(() => peakTables(grid, assumedDurationHours), [grid, assumedDurationHours]),
     totalBuyin: useMemo(() => grid.reduce((sum, item) => sum + parseNum(item.buyin), 0), [grid]),
     totalEV: useMemo(() => grid.reduce((sum, item) => sum + parseNum(item.ev_mtt), 0), [grid]),
   };
