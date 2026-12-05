@@ -1,5 +1,5 @@
 import type { Tournament } from '../types';
-import { getLocalTimeDate, getRoomCurrency, parseNum } from './utils';
+import { getLocalTimeDate, getRoomCurrency, parseNum } from '../utils';
 
 export type GridConstraints = {
   maxConcurrentTournaments: number;
