@@ -69,7 +69,7 @@ export const getTournamentFormats = (name: string) => {
 
 export const getLocalTimeDate = (mskTimeStr: string, dayWeekStr?: string, _roomName?: string) => {
   if (!mskTimeStr) return new Date();
-  if (/^\\d{4}-\\d{2}-\\d{2}T/.test(mskTimeStr)) {
+  if (/^\d{4}-\d{2}-\d{2}T/.test(mskTimeStr)) {
     const directDate = new Date(mskTimeStr);
     if (!Number.isNaN(directDate.getTime())) return directDate;
   }
