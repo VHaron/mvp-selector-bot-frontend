@@ -1,6 +1,5 @@
 import { Search, ListTodo, Check, X, Ban, Flame, Wallet, TrendingUp, NotebookPen, RefreshCw, ChevronDown, SlidersHorizontal, ChevronLeft, ChevronRight, Spade } from 'lucide-react';
 import type { useAppController } from '../hooks/useAppController';
-import { LoginPanel } from './LoginPanel';
 import { SearchTournamentCard } from './SearchTournamentCard';
 import { FineFiltersModal } from './FineFiltersModal';
 import { DiaryPanel } from './DiaryPanel';
@@ -12,29 +11,9 @@ import { SavedGridModals } from './SavedGridModals';
 type AppController = ReturnType<typeof useAppController>;
 
 export function AppLayout(props: AppController) {
-  const { setAuthStep, setSiteSelectionId, setSiteCandidates, setAuthError, listRef, minBuyin, maxBuyin, minEv, setMinBuyin, setMaxBuyin, setMinEv, authStep, activeTab, setActiveTab, username, setUsername, password, setPassword, otp, setOtp, siteCandidates, authenticatedSite, authLoading, authError, grid, loading, structFilters, setStructFilters, priorityFilters, setPriorityFilters, pageSize, setPageSize, currentPage, setCurrentPage, selectedRooms, setSelectedRooms, isRoomsDropdownOpen, setIsRoomsDropdownOpen, searchActiveRoom, setSearchActiveRoom, dropdownRef, calendarYear, calendarMonth, monthsNames, handlePrevMonth, handleNextMonth, getDaysInMonth, toggleGrid, bulkAdd, balances, modalBalances, setModalBalances, totalBankroll, updateBalance, dateFrom, setDateFrom, dateTo, setDateTo, activeStats, setActiveStats, showFineFiltersModal, setShowFineFiltersModal, notes, sessionsHistory, showSessionModal, setShowSessionModal, setPresetDate, handleLogin, handleSiteSelect, handleMfa, toggleRoom, fetchTournaments, getRoomStyle, getPriorityStyles, isOverlay, totalBuyin, totalEV, availableTournamentsForFilter, activeRoomsForFilter, filteredTournaments, totalPages, searchResults, getNoteKey, saveNote, finishSession, clearHistory, chartData, renderGridPanel, isSaveGridModalOpen, setIsSaveGridModalOpen, newGridName, setNewGridName, submitNamedGrid, gridDialogError, setGridDialogError, gridDialogSuccess, setGridDialogSuccess, isGridErrorOpen, setIsGridErrorOpen, isReplaceGridConfirmOpen, setIsReplaceGridConfirmOpen, pendingGridName, setPendingGridName, confirmReplaceSavedGrid } = props;
+  const { setAuthError, listRef, minBuyin, maxBuyin, minEv, setMinBuyin, setMaxBuyin, setMinEv, activeTab, setActiveTab, authError, grid, loading, structFilters, setStructFilters, priorityFilters, setPriorityFilters, pageSize, setPageSize, currentPage, setCurrentPage, selectedRooms, setSelectedRooms, isRoomsDropdownOpen, setIsRoomsDropdownOpen, searchActiveRoom, setSearchActiveRoom, dropdownRef, calendarYear, calendarMonth, monthsNames, handlePrevMonth, handleNextMonth, getDaysInMonth, toggleGrid, bulkAdd, balances, modalBalances, setModalBalances, totalBankroll, updateBalance, dateFrom, setDateFrom, dateTo, setDateTo, activeStats, setActiveStats, showFineFiltersModal, setShowFineFiltersModal, notes, sessionsHistory, showSessionModal, setShowSessionModal, setPresetDate, toggleRoom, fetchTournaments, getRoomStyle, getPriorityStyles, isOverlay, totalBuyin, totalEV, availableTournamentsForFilter, activeRoomsForFilter, filteredTournaments, totalPages, searchResults, getNoteKey, saveNote, finishSession, clearHistory, chartData, renderGridPanel, isSaveGridModalOpen, setIsSaveGridModalOpen, newGridName, setNewGridName, submitNamedGrid, gridDialogError, setGridDialogError, gridDialogSuccess, setGridDialogSuccess, isGridErrorOpen, setIsGridErrorOpen, isReplaceGridConfirmOpen, setIsReplaceGridConfirmOpen, pendingGridName, setPendingGridName, confirmReplaceSavedGrid } = props;
 
 
-  if (authStep === 'login' || authStep === 'mfa' || authStep === 'site_select') {
-    return (
-      <LoginPanel
-        authStep={authStep}
-        authError={authError}
-        authLoading={authLoading}
-        username={username}
-        setUsername={setUsername}
-        password={password}
-        setPassword={setPassword}
-        otp={otp}
-        setOtp={setOtp}
-        siteCandidates={siteCandidates}
-        onLogin={handleLogin}
-        onMfa={handleMfa}
-        onSiteSelect={handleSiteSelect}
-        onBack={() => { setSiteSelectionId(null); setSiteCandidates([]); setAuthStep('login'); setAuthError(''); }}
-      />
-    );
-  }
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-200 font-sans antialiased flex flex-col pb-20 xl:pb-0">
@@ -91,7 +70,7 @@ export function AppLayout(props: AppController) {
             {activeTab === 'diary' && 'Дневник сессий и банкролл'}
           </div>
           <div className="flex items-center gap-2">
-            <span className="hidden sm:inline text-[9px] font-black uppercase tracking-wider text-cyan-400 bg-cyan-950/40 border border-cyan-500/30 rounded-lg px-2 py-1">{authenticatedSite === 'globusmvp' ? 'GlobusMVP' : 'GlobusGo'}</span>
+            <span className="hidden sm:inline text-[9px] font-black uppercase tracking-wider text-cyan-400 bg-cyan-950/40 border border-cyan-500/30 rounded-lg px-2 py-1">Локальный профиль</span>
             <div className="bg-slate-900 border border-slate-800 px-3 md:px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-3 md:gap-6 shadow-sm">
             <div>Загрузка: <b className="text-emerald-400">${totalBuyin.toFixed(1)}</b></div>
             <div>EV: <b className={totalEV >= 0 ? 'text-blue-400' : 'text-rose-400'}>{totalEV > 0 ? '+' : ''}${totalEV.toFixed(1)}</b></div>
