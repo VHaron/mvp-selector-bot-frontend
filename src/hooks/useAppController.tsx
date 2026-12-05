@@ -107,7 +107,6 @@ export function useAppController() {
   const updateGridConstraints = (constraints: GridConstraints) => {
     setGridConstraints(constraints);
     setGridConstraintNotice('');
-    setAuthError('');
   };
 
   const isRoomAllowed = useCallback((roomName: string) => {
@@ -122,7 +121,6 @@ export function useAppController() {
     if (grid.some(item => getUniqueId(item) === targetId)) {
       setGrid(grid.filter(item => getUniqueId(item) !== targetId));
       setGridConstraintNotice('');
-      setAuthError('');
       return;
     }
 
@@ -135,7 +133,6 @@ export function useAppController() {
     }
     setGrid(nextGrid);
     setGridConstraintNotice('');
-    setAuthError('');
   };
 
   const bulkAdd = (type: 'top' | 'overlay') => {
@@ -164,7 +161,6 @@ export function useAppController() {
       ? `Добавлено ${nextGrid.length - grid.length}, пропущено ${skipped} из-за ограничений. ${firstViolation}`
       : '';
     setGridConstraintNotice(notice);
-    setAuthError(notice);
   };
 
   const [balances, setBalances] = useState<Record<string, number>>({});
@@ -316,7 +312,7 @@ export function useAppController() {
     tournaments, isRoomAllowed, searchActiveRoom, minBuyin, maxBuyin, minEv, sortOrder, pageSize, currentPage,
   });
 
-  const clearGrid = () => { setGrid([]); setGridConstraintNotice(''); setAuthError(''); };
+  const clearGrid = () => { setGrid([]); setGridConstraintNotice(''); };
 
   const saveNamedGrid = () => {
     if (!sessionToken || grid.length === 0) return;
@@ -365,7 +361,6 @@ export function useAppController() {
     const violation = getGridConstraintViolation(selectedGrid, gridConstraints);
     if (violation) {
       setGridConstraintNotice(violation);
-      setAuthError(violation);
       setGridDialogError(violation);
       setIsGridErrorOpen(true);
       setIsReplaceGridConfirmOpen(false);
@@ -374,7 +369,6 @@ export function useAppController() {
     }
     setGrid(selectedGrid);
     setGridConstraintNotice('');
-    setAuthError('');
     setIsSavedGridsOpen(false);
     setIsReplaceGridConfirmOpen(false);
     setPendingGridName(null);
