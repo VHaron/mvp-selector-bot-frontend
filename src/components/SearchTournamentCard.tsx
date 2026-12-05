@@ -79,8 +79,8 @@ export function SearchTournamentCard({
         <div className="flex items-center justify-between text-[11px] pt-1.5 border-t border-slate-800/60 text-slate-400">
           <span className="font-black text-emerald-400">{getRoomCurrency(t.room, t.currency)}{t.buyin}</span>
           <FormatBadges name={t.name} compact />
-          <span>GTD: {t.gtd.includes('не задано') ? 'TBA' : `$${t.gtd}`}</span>
-          <span className={`font-bold ${parseNum(t.ev_mtt) >= 0 ? 'text-blue-400' : 'text-rose-400'}`}>{parseNum(t.ev_mtt) > 0 ? '+' : ''}${t.ev_mtt}</span>
+          <span>GTD: {t.gtd.includes('не задано') ? 'TBA' : `${getRoomCurrency(t.room, t.currency)}${t.gtd}`}</span>
+          <span className={`font-bold ${parseNum(t.ev_mtt) >= 0 ? 'text-blue-400' : 'text-rose-400'}`}>{t.ev_mtt ? `${parseNum(t.ev_mtt) > 0 ? '+' : ''}${t.ev_mtt}` : '—'}</span>
         </div>
       </div>
 
@@ -98,9 +98,9 @@ export function SearchTournamentCard({
         </div>
         <div className="flex items-center gap-4 shrink-0 text-right">
           <span className="font-black text-emerald-400 w-16 text-left">{getRoomCurrency(t.room, t.currency)}{t.buyin}</span>
-          <span className="text-slate-400 w-20 text-left">{t.gtd.includes('не задано') ? 'TBA' : `$${t.gtd}`}</span>
+          <span className="text-slate-400 w-20 text-left">{t.gtd.includes('не задано') ? 'TBA' : `${getRoomCurrency(t.room, t.currency)}${t.gtd}`}</span>
           <div className="w-24 flex justify-center"><FormatBadges name={t.name} /></div>
-          <span className={`font-bold w-16 text-right ${parseNum(t.ev_mtt) >= 0 ? 'text-blue-400' : 'text-rose-400'}`}>{parseNum(t.ev_mtt) > 0 ? '+' : ''}${t.ev_mtt}</span>
+          <span className={`font-bold w-16 text-right ${parseNum(t.ev_mtt) >= 0 ? 'text-blue-400' : 'text-rose-400'}`}>{t.ev_mtt ? `${parseNum(t.ev_mtt) > 0 ? '+' : ''}${t.ev_mtt}` : '—'}</span>
           <button onClick={openNote} title="Заметка" className="w-7 h-7 flex items-center justify-center rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition shrink-0"><NotebookPen size={12} /></button>
         </div>
       </div>
