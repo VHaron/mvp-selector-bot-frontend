@@ -22,10 +22,10 @@ export function useAppController() {
   const [sessionToken, setSessionToken] = useState<string | null>(localStorage.getItem('selector_standalone_token'));
   
   const [activeTab, setActiveTab] = useState<'search' | 'grid' | 'diary'>(() => {
-    return (localStorage.getItem('mvp_active_tab') as 'search' | 'grid' | 'diary') || 'search';
+    return (localStorage.getItem('selector_standalone_active_tab') as 'search' | 'grid' | 'diary') || 'search';
   });
   useEffect(() => {
-    localStorage.setItem('mvp_active_tab', activeTab);
+    localStorage.setItem('selector_standalone_active_tab', activeTab);
   }, [activeTab]);
 
   const [authError, setAuthError] = useState('');
