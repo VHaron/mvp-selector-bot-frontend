@@ -37,7 +37,7 @@ export function TournamentGridCard({ tournament: t, getRoomStyle, onToggle, onOp
           </div>
           <div className="font-bold text-[11px] text-white truncate leading-tight">{cleanTournamentName(t.name)}{isOverlay && <span className="inline-flex ml-1.5 text-orange-500 animate-pulse mb-0.5" title="Оверлей"><Flame size={12} /></span>}</div>
           <div className="flex items-center gap-2 text-[10px]">
-            <span className="font-black text-emerald-400">{getRoomCurrency(t.room)}{t.buyin}</span>
+            <span className="font-black text-emerald-400">{getRoomCurrency(t.room, t.currency)}{t.buyin}</span>
             <div className="flex items-center gap-0.5 ml-1">
               {fmts.isPko && <div className="w-4 h-4 rounded bg-fuchsia-500/15 border border-fuchsia-500/40 text-fuchsia-400 flex items-center justify-center" title="PKO"><ShieldAlert size={8} /></div>}
               {fmts.isTurbo && <div className="w-4 h-4 rounded bg-amber-500/15 border border-amber-500/40 text-amber-400 flex items-center justify-center" title="Turbo"><Zap size={8} /></div>}
