@@ -1,4 +1,4 @@
-import { Search, ListTodo, Check, X, Ban, Flame, Wallet, TrendingUp, NotebookPen, LogOut, ChevronDown, SlidersHorizontal, ChevronLeft, ChevronRight, Spade } from 'lucide-react';
+import { Search, ListTodo, Check, X, Ban, Flame, Wallet, TrendingUp, NotebookPen, RefreshCw, ChevronDown, SlidersHorizontal, ChevronLeft, ChevronRight, Spade } from 'lucide-react';
 import type { useAppController } from '../hooks/useAppController';
 import { LoginPanel } from './LoginPanel';
 import { SearchTournamentCard } from './SearchTournamentCard';
@@ -12,7 +12,7 @@ import { SavedGridModals } from './SavedGridModals';
 type AppController = ReturnType<typeof useAppController>;
 
 export function AppLayout(props: AppController) {
-  const { setAuthStep, setSiteSelectionId, setSiteCandidates, setAuthError, listRef, minBuyin, maxBuyin, minEv, setMinBuyin, setMaxBuyin, setMinEv, authStep, activeTab, setActiveTab, username, setUsername, password, setPassword, otp, setOtp, siteCandidates, authenticatedSite, authLoading, authError, grid, loading, structFilters, setStructFilters, priorityFilters, setPriorityFilters, pageSize, setPageSize, currentPage, setCurrentPage, selectedRooms, setSelectedRooms, isRoomsDropdownOpen, setIsRoomsDropdownOpen, searchActiveRoom, setSearchActiveRoom, dropdownRef, calendarYear, calendarMonth, monthsNames, handlePrevMonth, handleNextMonth, getDaysInMonth, toggleGrid, bulkAdd, balances, modalBalances, setModalBalances, totalBankroll, updateBalance, dateFrom, setDateFrom, dateTo, setDateTo, activeStats, setActiveStats, showFineFiltersModal, setShowFineFiltersModal, notes, sessionsHistory, showSessionModal, setShowSessionModal, setPresetDate, handleLogin, handleSiteSelect, handleMfa, logout, toggleRoom, fetchTournaments, getRoomStyle, getPriorityStyles, isOverlay, totalBuyin, totalEV, availableTournamentsForFilter, activeRoomsForFilter, filteredTournaments, totalPages, searchResults, getNoteKey, saveNote, finishSession, clearHistory, chartData, renderGridPanel, isSaveGridModalOpen, setIsSaveGridModalOpen, newGridName, setNewGridName, submitNamedGrid, gridDialogError, setGridDialogError, gridDialogSuccess, setGridDialogSuccess, isGridErrorOpen, setIsGridErrorOpen, isReplaceGridConfirmOpen, setIsReplaceGridConfirmOpen, pendingGridName, setPendingGridName, confirmReplaceSavedGrid } = props;
+  const { setAuthStep, setSiteSelectionId, setSiteCandidates, setAuthError, listRef, minBuyin, maxBuyin, minEv, setMinBuyin, setMaxBuyin, setMinEv, authStep, activeTab, setActiveTab, username, setUsername, password, setPassword, otp, setOtp, siteCandidates, authenticatedSite, authLoading, authError, grid, loading, structFilters, setStructFilters, priorityFilters, setPriorityFilters, pageSize, setPageSize, currentPage, setCurrentPage, selectedRooms, setSelectedRooms, isRoomsDropdownOpen, setIsRoomsDropdownOpen, searchActiveRoom, setSearchActiveRoom, dropdownRef, calendarYear, calendarMonth, monthsNames, handlePrevMonth, handleNextMonth, getDaysInMonth, toggleGrid, bulkAdd, balances, modalBalances, setModalBalances, totalBankroll, updateBalance, dateFrom, setDateFrom, dateTo, setDateTo, activeStats, setActiveStats, showFineFiltersModal, setShowFineFiltersModal, notes, sessionsHistory, showSessionModal, setShowSessionModal, setPresetDate, handleLogin, handleSiteSelect, handleMfa, toggleRoom, fetchTournaments, getRoomStyle, getPriorityStyles, isOverlay, totalBuyin, totalEV, availableTournamentsForFilter, activeRoomsForFilter, filteredTournaments, totalPages, searchResults, getNoteKey, saveNote, finishSession, clearHistory, chartData, renderGridPanel, isSaveGridModalOpen, setIsSaveGridModalOpen, newGridName, setNewGridName, submitNamedGrid, gridDialogError, setGridDialogError, gridDialogSuccess, setGridDialogSuccess, isGridErrorOpen, setIsGridErrorOpen, isReplaceGridConfirmOpen, setIsReplaceGridConfirmOpen, pendingGridName, setPendingGridName, confirmReplaceSavedGrid } = props;
 
 
   if (authStep === 'login' || authStep === 'mfa' || authStep === 'site_select') {
@@ -55,9 +55,9 @@ export function AppLayout(props: AppController) {
           <TrendingUp size={20} />
           <span className="text-[10px] font-bold uppercase tracking-wider">Дневник</span>
         </button>
-        <button onClick={logout} title="Выйти" className="flex flex-col items-center gap-1 text-rose-500 hover:text-rose-400 transition">
-          <LogOut size={20} />
-          <span className="text-[10px] font-bold uppercase tracking-wider">Выход</span>
+        <button onClick={fetchTournaments} title="Обновить расписание" className="flex flex-col items-center gap-1 text-cyan-400 hover:text-cyan-300 transition">
+          <RefreshCw size={20} />
+          <span className="text-[10px] font-bold uppercase tracking-wider">Обновить</span>
         </button>
       </nav>
 
@@ -79,7 +79,7 @@ export function AppLayout(props: AppController) {
             </button>
           </div>
         </div>
-        <button onClick={logout} title="Выйти из системы" className="w-12 h-12 rounded-2xl flex items-center justify-center text-rose-500 hover:bg-rose-500/10 border border-transparent hover:border-rose-500/30 transition"><LogOut size={18} /></button>
+        <button onClick={fetchTournaments} title="Обновить расписание" className="w-12 h-12 rounded-2xl flex items-center justify-center text-cyan-400 hover:bg-cyan-500/10 border border-transparent hover:border-cyan-500/30 transition"><RefreshCw size={18} /></button>
       </aside>
 
       <div className="flex-1 flex flex-col min-w-0 xl:pl-20">
