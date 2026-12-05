@@ -11,6 +11,22 @@ import { useTournamentSearchModel } from './useTournamentSearchModel';
 import { ROOMS } from '../constants';
 import type { Tournament, NoteTag, NoteData, SessionData } from '../types';
 import { getRoomIdByName, parseNum, getUniqueId } from '../utils';
+import { getGridConstraintViolation, type GridConstraints } from '../utils/gridConstraints';
+
+const DEFAULT_GRID_CONSTRAINTS: GridConstraints = { maxConcurrentTournaments: 0, maxBuyinPerRoom: 0, assumedDurationHours: 4 };
+
+function readGridConstraints(): GridConstraints {
+  try {
+    const saved = JSON.parse(localStorage.getItem('selector_grid_constraints') || 'null') as Partial<GridConstraints> | null;
+    if (!saved) return DEFAULT_GRID_CONSTRAINTS;
+    const nonNegative = (value: unknown, fallback: number) => typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : fallback;
+    return {
+      maxConcurrentTournaments: Math.floor(nonNegative(saved.maxConcurrentTournaments, 0)),
+      maxBuyinPerRoom: nonNegative(saved.maxBuyinPerRoom, 0),
+      assumedDurationHours: Math.min(24, Math.max(0.25, nonNegative(saved.assumedDurationHours, 4))),
+    };
+  } catch { return DEFAULT_GRID_CONSTRAINTS; }
+}
 
 export function useAppController() {
   const [listRef] = useAutoAnimate<HTMLDivElement>({ duration: 250 });
@@ -39,7 +55,11 @@ export function useAppController() {
 
   const [tournaments, setTournaments] = useState<Tournament[]>([]);
   const [grid, setGrid] = useState<Tournament[]>([]);
+  const [gridConstraints, setGridConstraints] = useState<GridConstraints>(readGridConstraints);
+  const [gridConstraintNotice, setGridConstraintNotice] = useState('');
   const [savedGrids, setSavedGrids] = useState<Record<string, Tournament[]>>({});
+  useEffect(() => { localStorage.setItem('selector_grid_constraints', JSON.stringify(gridConstraints)); }, [gridConstraints]);
+  const updateGridConstraints = (constraints: GridConstraints) => { setGridConstraints(constraints); setGridConstraintNotice(''); };
   const [isSavedGridsOpen, setIsSavedGridsOpen] = useState(false);
   const [savedGridsLoading, setSavedGridsLoading] = useState(false);
   const [isSaveGridModalOpen, setIsSaveGridModalOpen] = useState(false);
@@ -92,18 +112,24 @@ export function useAppController() {
 
   const toggleGrid = (t: Tournament) => {
     const targetId = getUniqueId(t);
-    setGrid(previous => previous.some(item => getUniqueId(item) === targetId)
-      ? previous.filter(item => getUniqueId(item) !== targetId)
-      : [...previous, t]);
+    if (grid.some(item => getUniqueId(item) === targetId)) { setGrid(grid.filter(item => getUniqueId(item) !== targetId)); setGridConstraintNotice(''); return; }
+    const nextGrid = [...grid, t];
+    const violation = getGridConstraintViolation(nextGrid, gridConstraints);
+    if (violation) { setGridConstraintNotice(violation); return; }
+    setGrid(nextGrid); setGridConstraintNotice('');
   };
 
   const bulkAdd = (type: 'top' | 'overlay') => {
     const toAdd = type === 'top' ? filteredTournaments.filter(t => t.priority === '1') : filteredTournaments.filter(t => isOverlay(t));
-    setGrid(previous => {
-      const existingIds = new Set(previous.map(getUniqueId));
-      const newItems = toAdd.filter(t => !existingIds.has(getUniqueId(t)));
-      return newItems.length ? [...previous, ...newItems] : previous;
-    });
+    const existingIds = new Set(grid.map(getUniqueId)); const nextGrid = [...grid]; let skipped = 0; let firstViolation = '';
+    for (const tournament of toAdd) {
+      const id = getUniqueId(tournament); if (existingIds.has(id)) continue;
+      const violation = getGridConstraintViolation([...nextGrid, tournament], gridConstraints);
+      if (violation) { skipped += 1; firstViolation ||= violation; continue; }
+      nextGrid.push(tournament); existingIds.add(id);
+    }
+    setGrid(nextGrid);
+    setGridConstraintNotice(skipped ? 'Добавлено ' + (nextGrid.length - grid.length) + ', пропущено ' + skipped + ' из-за ограничений. ' + firstViolation : '');
   };
 
   const [balances, setBalances] = useState<Record<string, number>>({});
@@ -318,14 +344,15 @@ export function useAppController() {
   };
 
   const { displayGrid, activeGridRooms, filteredGridBySelectedRoom, gridVariance, gridEndTime, gridPeakTables, totalBuyin, totalEV } = useTournamentGridModel(
-    grid, selectedRooms, sortOrder, groupByRoom, gridActiveRoom, isRoomAllowed,
+    grid, selectedRooms, sortOrder, groupByRoom, gridActiveRoom, isRoomAllowed, gridConstraints.assumedDurationHours,
   );
+  const gridConstraintMessage = getGridConstraintViolation(grid, gridConstraints) || gridConstraintNotice;
 
   const { availableTournamentsForFilter, activeRoomsForFilter, filteredTournaments, totalPages, searchResults } = useTournamentSearchModel({
     tournaments, isRoomAllowed, searchActiveRoom, minBuyin, maxBuyin, minEv, sortOrder, pageSize, currentPage,
   });
 
-  const clearGrid = () => setGrid([]);
+  const clearGrid = () => { setGrid([]); setGridConstraintNotice(''); };
 
   const saveNamedGrid = () => {
     if (!sessionToken || grid.length === 0) return;
@@ -371,7 +398,10 @@ export function useAppController() {
   const applySavedGrid = (name: string) => {
     const selectedGrid = savedGrids[name];
     if (!Array.isArray(selectedGrid)) return;
+    const violation = getGridConstraintViolation(selectedGrid, gridConstraints);
+    if (violation) { setGridConstraintNotice(violation); setGridDialogError(violation); setIsGridErrorOpen(true); setIsReplaceGridConfirmOpen(false); setPendingGridName(null); return; }
     setGrid(selectedGrid);
+    setGridConstraintNotice('');
     setIsSavedGridsOpen(false);
     setIsReplaceGridConfirmOpen(false);
     setPendingGridName(null);
@@ -462,7 +492,7 @@ export function useAppController() {
       grid={grid} onSaveNamedGrid={saveNamedGrid} onLoadNamedGrids={loadNamedGrids} onSelectSavedGrid={selectSavedGrid}
       savedGrids={savedGrids} isSavedGridsOpen={isSavedGridsOpen} savedGridsLoading={savedGridsLoading}
       onCloseSavedGrids={() => setIsSavedGridsOpen(false)} totalEV={totalEV} gridEndTime={gridEndTime} gridVariance={gridVariance}
-      gridPeakTables={gridPeakTables} openFinishModal={openFinishModal} sortOrder={sortOrder}
+      gridPeakTables={gridPeakTables} gridConstraints={gridConstraints} onGridConstraintsChange={updateGridConstraints} gridConstraintMessage={gridConstraintMessage} openFinishModal={openFinishModal} sortOrder={sortOrder}
       setSortOrder={setSortOrder} groupByRoom={groupByRoom} setGroupByRoom={setGroupByRoom}
       clearGrid={clearGrid} activeGridRooms={activeGridRooms} gridActiveRoom={gridActiveRoom}
       setGridActiveRoom={setGridActiveRoom} isGridRoomsOpen={isGridRoomsOpen}
@@ -475,5 +505,5 @@ export function useAppController() {
 
 
 
-  return { saveNamedGrid, submitNamedGrid, loadNamedGrids, selectSavedGrid, savedGrids, isSaveGridModalOpen, setIsSaveGridModalOpen, newGridName, setNewGridName, gridDialogError, setGridDialogError, gridDialogSuccess, setGridDialogSuccess, isGridErrorOpen, setIsGridErrorOpen, isReplaceGridConfirmOpen, setIsReplaceGridConfirmOpen, pendingGridName, setPendingGridName, confirmReplaceSavedGrid, setAuthStep, setSiteSelectionId, setSiteCandidates, setAuthError, listRef, gridListRef, minBuyin, maxBuyin, minEv, setMinBuyin, setMaxBuyin, setMinEv, authStep, sessionToken, activeTab, setActiveTab, username, setUsername, password, setPassword, otp, setOtp, siteSelectionId, siteCandidates, authenticatedSite, authLoading, authError, tournaments, setTournaments, grid, setGrid, loading, groupByRoom, setGroupByRoom, gridActiveRoom, setGridActiveRoom, isGridRoomsOpen, setIsGridRoomsOpen, gridDropdownRef, activeFormats, setActiveFormats, structFilters, setStructFilters, priorityFilters, setPriorityFilters, pageSize, setPageSize, currentPage, setCurrentPage, sortOrder, setSortOrder, selectedRooms, setSelectedRooms, isRoomsDropdownOpen, setIsRoomsDropdownOpen, searchActiveRoom, setSearchActiveRoom, dropdownRef, calendarYear, calendarMonth, monthsNames, handlePrevMonth, handleNextMonth, getDaysInMonth, isRoomAllowed, toggleGrid, bulkAdd, balances, setBalances, modalBalances, setModalBalances, totalBankroll, updateBalance, dateFrom, setDateFrom, dateTo, setDateTo, isSettingsLoaded, setIsSettingsLoaded, activeStats, setActiveStats, showFineFiltersModal, setShowFineFiltersModal, notes, setNotes, sessionsHistory, setSessionsHistory, showSessionModal, setShowSessionModal, openFinishModal, setPresetDate, loadAllUserData, handleLogin, handleSiteSelect, handleMfa, logout, toggleRoom, fetchTournaments, getRoomStyle, getPriorityStyles, isOverlay, displayGrid, activeGridRooms, filteredGridBySelectedRoom, gridVariance, gridEndTime, gridPeakTables, totalBuyin, totalEV, availableTournamentsForFilter, activeRoomsForFilter, filteredTournaments, totalPages, searchResults, clearGrid, getNoteKey, saveNote, finishSession, clearHistory, chartData, renderGridCard, renderGridPanel };
+  return { saveNamedGrid, submitNamedGrid, loadNamedGrids, selectSavedGrid, savedGrids, isSaveGridModalOpen, setIsSaveGridModalOpen, newGridName, setNewGridName, gridDialogError, setGridDialogError, gridDialogSuccess, setGridDialogSuccess, isGridErrorOpen, setIsGridErrorOpen, isReplaceGridConfirmOpen, setIsReplaceGridConfirmOpen, pendingGridName, setPendingGridName, confirmReplaceSavedGrid, gridConstraints, updateGridConstraints, gridConstraintMessage, setAuthStep, setSiteSelectionId, setSiteCandidates, setAuthError, listRef, gridListRef, minBuyin, maxBuyin, minEv, setMinBuyin, setMaxBuyin, setMinEv, authStep, sessionToken, activeTab, setActiveTab, username, setUsername, password, setPassword, otp, setOtp, siteSelectionId, siteCandidates, authenticatedSite, authLoading, authError, tournaments, setTournaments, grid, setGrid, loading, groupByRoom, setGroupByRoom, gridActiveRoom, setGridActiveRoom, isGridRoomsOpen, setIsGridRoomsOpen, gridDropdownRef, activeFormats, setActiveFormats, structFilters, setStructFilters, priorityFilters, setPriorityFilters, pageSize, setPageSize, currentPage, setCurrentPage, sortOrder, setSortOrder, selectedRooms, setSelectedRooms, isRoomsDropdownOpen, setIsRoomsDropdownOpen, searchActiveRoom, setSearchActiveRoom, dropdownRef, calendarYear, calendarMonth, monthsNames, handlePrevMonth, handleNextMonth, getDaysInMonth, isRoomAllowed, toggleGrid, bulkAdd, balances, setBalances, modalBalances, setModalBalances, totalBankroll, updateBalance, dateFrom, setDateFrom, dateTo, setDateTo, isSettingsLoaded, setIsSettingsLoaded, activeStats, setActiveStats, showFineFiltersModal, setShowFineFiltersModal, notes, setNotes, sessionsHistory, setSessionsHistory, showSessionModal, setShowSessionModal, openFinishModal, setPresetDate, loadAllUserData, handleLogin, handleSiteSelect, handleMfa, logout, toggleRoom, fetchTournaments, getRoomStyle, getPriorityStyles, isOverlay, displayGrid, activeGridRooms, filteredGridBySelectedRoom, gridVariance, gridEndTime, gridPeakTables, totalBuyin, totalEV, availableTournamentsForFilter, activeRoomsForFilter, filteredTournaments, totalPages, searchResults, clearGrid, getNoteKey, saveNote, finishSession, clearHistory, chartData, renderGridCard, renderGridPanel };
 }
