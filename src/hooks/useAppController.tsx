@@ -200,8 +200,8 @@ export function useAppController() {
     setLoading(true); setAuthError(''); setCurrentPage(1);
     try {
       const data = await apiCall('direct-tournaments', {
-        date_from: dateFrom,
-        date_to: dateTo,
+        date_from: dateFrom ? new Date(dateFrom).toISOString() : '',
+        date_to: dateTo ? new Date(dateTo).toISOString() : '',
         rooms: selectedRooms.filter(room => DIRECT_ROOM_IDS.includes(room)),
       });
       if (data.detail) { setAuthError(data.detail); return; }
