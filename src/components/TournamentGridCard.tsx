@@ -43,7 +43,7 @@ export function TournamentGridCard({ tournament: t, getRoomStyle, onToggle, onOp
               {fmts.isTurbo && <div className="w-4 h-4 rounded bg-amber-500/15 border border-amber-500/40 text-amber-400 flex items-center justify-center" title="Turbo"><Zap size={8} /></div>}
               {fmts.isFreezeout && <div className="w-4 h-4 rounded bg-blue-500/15 border border-blue-500/40 text-blue-400 flex items-center justify-center" title="Freezeout"><Disc size={8} /></div>}
             </div>
-            <span className="text-slate-500 truncate ml-1">GTD: {t.gtd.includes('не задано') ? 'TBA' : `$${t.gtd}`}</span>
+            <span className="text-slate-500 truncate ml-1">GTD: {t.gtd.includes('не задано') ? 'TBA' : `${getRoomCurrency(t.room, t.currency)}${t.gtd}`}</span>
           </div>
         </div>
         <div className="shrink-0 flex flex-col items-center gap-1.5">
