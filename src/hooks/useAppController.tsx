@@ -366,6 +366,10 @@ export function useAppController() {
     if (violation) {
       setGridConstraintNotice(violation);
       setAuthError(violation);
+      setGridDialogError(violation);
+      setIsGridErrorOpen(true);
+      setIsReplaceGridConfirmOpen(false);
+      setPendingGridName(null);
       return;
     }
     setGrid(selectedGrid);
