@@ -169,6 +169,12 @@ export function AppLayout(props: AppController) {
                   </div>
                 </div>
                 
+                {authError && (
+                  <div role="status" className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs leading-relaxed text-amber-200">
+                    {authError}
+                  </div>
+                )}
+
                 {/* === АНИМИРОВАННЫЙ СПИСОК ТУРНИРОВ С СУММАМИ В ВАЛЮТЕ РУМА === */}
                 <div ref={listRef} className="space-y-2 pt-1">
                   {loading && [1, 2, 3, 4, 5, 6].map(i => <div key={i} className="h-16 bg-slate-900/40 rounded-xl border border-slate-800/40 animate-pulse"></div>)}
