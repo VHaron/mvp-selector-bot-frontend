@@ -12,14 +12,16 @@ import { ROOMS } from '../constants';
 import type { Tournament, NoteTag, NoteData, SessionData } from '../types';
 import { getRoomIdByName, parseNum, getUniqueId } from '../utils';
 
+const DIRECT_ROOM_IDS = ['246', '247', '252', '264', '265'];
+
 export function useAppController() {
   const [listRef] = useAutoAnimate<HTMLDivElement>({ duration: 250 });
   const [gridListRef] = useAutoAnimate<HTMLDivElement>({ duration: 250 });
 
   const { minBuyin, maxBuyin, minEv, setMinBuyin, setMaxBuyin, setMinEv } = useStore();
 
-  const [authStep, setAuthStep] = useState<'login' | 'mfa' | 'app' | 'site_select'>('login');
-  const [sessionToken, setSessionToken] = useState<string | null>(localStorage.getItem('mvp_token'));
+  const [authStep, setAuthStep] = useState<'login' | 'mfa' | 'app' | 'site_select'>('app');
+  const [sessionToken, setSessionToken] = useState<string | null>(localStorage.getItem('selector_standalone_token'));
   
   const [activeTab, setActiveTab] = useState<'search' | 'grid' | 'diary'>(() => {
     return (localStorage.getItem('mvp_active_tab') as 'search' | 'grid' | 'diary') || 'search';
@@ -33,7 +35,7 @@ export function useAppController() {
   const [otp, setOtp] = useState('');
   const [siteSelectionId, setSiteSelectionId] = useState<string | null>(null);
   const [siteCandidates, setSiteCandidates] = useState<{ site: string; auth_status: string }[]>([]);
-  const [authenticatedSite, setAuthenticatedSite] = useState<string>(localStorage.getItem('mvp_site') || 'globusgo');
+  const [authenticatedSite, setAuthenticatedSite] = useState<string>('standalone');
   const [authLoading, setAuthLoading] = useState(false); 
   const [authError, setAuthError] = useState('');
 
@@ -67,7 +69,7 @@ export function useAppController() {
   const [currentPage, setCurrentPage] = useState<number>(1);
 
   const [sortOrder, setSortOrder] = useState<'time' | 'buyin' | 'ev' | 'tier'>('time');
-  const [selectedRooms, setSelectedRooms] = useState<string[]>(Object.keys(ROOMS));
+  const [selectedRooms, setSelectedRooms] = useState<string[]>(DIRECT_ROOM_IDS);
   const [isRoomsDropdownOpen, setIsRoomsDropdownOpen] = useState(false);
   const [searchActiveRoom, setSearchActiveRoom] = useState<string | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -152,7 +154,7 @@ export function useAppController() {
   const loadAllUserData = async (token: string) => {
     setIsSettingsLoaded(false);
     setNotes({}); setSessionsHistory([]); setGrid([]); setBalances({});
-    setSelectedRooms(Object.keys(ROOMS)); setActiveFormats({ isPko: true, isFreezeout: true, isTurbo: true }); setSortOrder('time');
+    setSelectedRooms(DIRECT_ROOM_IDS); setActiveFormats({ isPko: true, isFreezeout: true, isTurbo: true }); setSortOrder('time');
 
     const endpoints = [
       ['get_settings', 'settings'], ['get_notes', 'notes'],
@@ -193,8 +195,15 @@ export function useAppController() {
 
   useEffect(() => {
     try { WebApp.ready(); WebApp.expand(); } catch (e) {}
-    const t = localStorage.getItem('mvp_token');
-    if (t) { setSessionToken(t); loadAllUserData(t); setAuthStep('app'); }
+    const stored = localStorage.getItem('selector_standalone_token');
+    const token = stored && stored.startsWith('standalone:')
+      ? stored
+      : `standalone:${crypto.randomUUID()}`;
+    localStorage.setItem('selector_standalone_token', token);
+    setSessionToken(token);
+    setAuthenticatedSite('standalone');
+    setAuthStep('app');
+    loadAllUserData(token);
   }, []);
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -266,32 +275,23 @@ export function useAppController() {
   const toggleRoom = (roomId: string) => setSelectedRooms(prev => prev.includes(roomId) ? prev.filter(id => id !== roomId) : [...prev, roomId]);
 
   const fetchTournaments = async () => {
-    if (!sessionToken) return;
     setLoading(true); setAuthError(''); setCurrentPage(1);
     try {
-      const formatApiDate = (dateStr: string) => dateStr ? dateStr.replace('T', ' ') + ':00' : '';
-      const data = await apiCall('tournaments', { 
-        session_token: sessionToken, 
-        date_from: formatApiDate(dateFrom), 
-        date_to: formatApiDate(dateTo), 
-        rooms: selectedRooms, 
-        structs: { 
-          isFreezeout: structFilters.freezeout ? '1' : '0', 
-          isPko: structFilters.pko ? '1' : '0', 
-          isTurbo: structFilters.turbo ? '1' : '0', 
-          isHyperTurbo: structFilters.hyperTurbo ? '1' : '0', 
-          is6MaxTurboPko: structFilters.turboPko6max ? '1' : '0', 
-          isSeries: structFilters.series ? '1' : '0' 
-        },
-        priorities: { 
-          priority1: priorityFilters.p1 ? '1' : '0', 
-          priority2: priorityFilters.p2 ? '1' : '0', 
-          priority3: priorityFilters.p3 ? '1' : '0' 
-        } 
+      const data = await apiCall('direct-tournaments', {
+        date_from: dateFrom,
+        date_to: dateTo,
+        rooms: selectedRooms.filter(room => DIRECT_ROOM_IDS.includes(room)),
       });
-      if (data.detail) { if (data.status_code === 401) logout(); else setAuthError(data.detail); return; }
-      if (data.status === 'success') { setTournaments(data.data); setSearchActiveRoom(null); }
-    } catch (error) { setAuthError(error instanceof Error ? error.message : 'Не удалось загрузить турниры'); } 
+      if (data.detail) { setAuthError(data.detail); return; }
+      if (data.status === 'success') {
+        setTournaments(Array.isArray(data.data) ? data.data : []);
+        setSearchActiveRoom(null);
+        const sourceIssues = Array.isArray(data.sources)
+          ? data.sources.filter((source: { status: string }) => source.status !== 'ok')
+          : [];
+        setAuthError(sourceIssues.map((source: { room: string; message: string }) => `${source.room}: ${source.message}`).join(' '));
+      }
+    } catch (error) { setAuthError(error instanceof Error ? error.message : 'Не удалось загрузить турниры'); }
     finally { setLoading(false); }
   };
 
