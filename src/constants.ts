@@ -7,4 +7,4 @@ export const ROOM_DOMAINS: Record<string, string> = {
   '264': 'pokerdom.com', '265': 'coinpoker.com'
 };
 
-export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '';
+export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
