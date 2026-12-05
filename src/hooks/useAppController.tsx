@@ -1,5 +1,4 @@
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
-import WebApp from '@twa-dev/sdk';
 import { useAutoAnimate } from '@formkit/auto-animate/react';
 import { TournamentGridCard } from '../components/TournamentGridCard';
 import { GridPanel } from '../components/GridPanel';
@@ -20,7 +19,6 @@ export function useAppController() {
 
   const { minBuyin, maxBuyin, minEv, setMinBuyin, setMaxBuyin, setMinEv } = useStore();
 
-  const [authStep, setAuthStep] = useState<'login' | 'mfa' | 'app' | 'site_select'>('app');
   const [sessionToken, setSessionToken] = useState<string | null>(localStorage.getItem('selector_standalone_token'));
   
   const [activeTab, setActiveTab] = useState<'search' | 'grid' | 'diary'>(() => {
@@ -30,13 +28,6 @@ export function useAppController() {
     localStorage.setItem('mvp_active_tab', activeTab);
   }, [activeTab]);
 
-  const [username, setUsername] = useState(''); 
-  const [password, setPassword] = useState(''); 
-  const [otp, setOtp] = useState('');
-  const [siteSelectionId, setSiteSelectionId] = useState<string | null>(null);
-  const [siteCandidates, setSiteCandidates] = useState<{ site: string; auth_status: string }[]>([]);
-  const [authenticatedSite, setAuthenticatedSite] = useState<string>('standalone');
-  const [authLoading, setAuthLoading] = useState(false); 
   const [authError, setAuthError] = useState('');
 
   const [tournaments, setTournaments] = useState<Tournament[]>([]);
@@ -165,7 +156,7 @@ export function useAppController() {
       const results = await Promise.allSettled(endpoints.map(([endpoint]) => apiCall(endpoint, { session_token: token })));
       const responses = results.map(result => result.status === 'fulfilled' ? result.value : { status: 'error' });
 
-      if (responses.some(response => response.status_code === 401)) { logout(); return; }
+      if (responses.some(response => response.status_code === 401)) { setAuthError('Не удалось открыть локальный профиль. Обновите страницу.'); return; }
 
       const [setRes, notRes, histRes, gridRes, balRes] = responses;
       if (setRes.status === 'success') {
@@ -194,83 +185,14 @@ export function useAppController() {
   }, [grid, isSettingsLoaded, sessionToken]);
 
   useEffect(() => {
-    try { WebApp.ready(); WebApp.expand(); } catch (e) {}
     const stored = localStorage.getItem('selector_standalone_token');
     const token = stored && stored.startsWith('standalone:')
       ? stored
       : `standalone:${crypto.randomUUID()}`;
     localStorage.setItem('selector_standalone_token', token);
     setSessionToken(token);
-    setAuthenticatedSite('standalone');
-    setAuthStep('app');
     loadAllUserData(token);
   }, []);
-
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault(); setAuthLoading(true); setAuthError(''); setSiteSelectionId(null); setSiteCandidates([]);
-    try {
-      const data = await apiCall('login', { username, password, site: 'auto' });
-      if (data.detail) throw new Error(data.detail);
-
-      if (data.status === 'site_selection_required') {
-        setSiteSelectionId(data.selection_id);
-        setSiteCandidates(Array.isArray(data.candidates) ? data.candidates : []);
-        setAuthStep('site_select'); return;
-      }
-      if (!data.session_token) throw new Error('Сервер не вернул токен сессии');
-      setSessionToken(data.session_token);
-      if (data.site) setAuthenticatedSite(data.site);
-      if (data.status === 'mfa_required') { setAuthStep('mfa'); } 
-      else {
-        localStorage.setItem('mvp_token', data.session_token);
-        if (data.site) localStorage.setItem('mvp_site', data.site);
-        loadAllUserData(data.session_token); setAuthStep('app');
-      }
-    } catch (err: any) { setAuthError(err.message || 'Ошибка авторизации'); } 
-    finally { setAuthLoading(false); }
-  };
-
-  const handleSiteSelect = async (site: string) => {
-    if (!siteSelectionId) return;
-    setAuthLoading(true); setAuthError('');
-    try {
-      const data = await apiCall('select_site', { selection_id: siteSelectionId, site });
-      if (data.detail) throw new Error(data.detail);
-      if (!data.session_token) throw new Error('Сервер не вернул токен выбранного сайта');
-      setSessionToken(data.session_token); setAuthenticatedSite(data.site || site);
-      setSiteSelectionId(null); setSiteCandidates([]); setOtp('');
-
-      if (data.status === 'mfa_required') { setAuthStep('mfa'); } 
-      else {
-        localStorage.setItem('mvp_token', data.session_token);
-        localStorage.setItem('mvp_site', data.site || site);
-        loadAllUserData(data.session_token); setAuthStep('app');
-      }
-    } catch (err: any) { setAuthError(err.message || 'Не удалось выбрать сайт'); } 
-    finally { setAuthLoading(false); }
-  };
-
-  const handleMfa = async (e: React.FormEvent) => {
-    e.preventDefault(); setAuthLoading(true); setAuthError('');
-    try {
-      const data = await apiCall('mfa', { session_token: sessionToken, otp });
-      if (data.detail) throw new Error(data.detail);
-      const finalSite = data.site || authenticatedSite;
-      localStorage.setItem('mvp_token', sessionToken as string);
-      if (finalSite) { setAuthenticatedSite(finalSite); localStorage.setItem('mvp_site', finalSite); }
-      loadAllUserData(sessionToken as string); setAuthStep('app');
-    } catch (err: any) { setAuthError(err.message); } 
-    finally { setAuthLoading(false); }
-  };
-
-  const logout = () => {
-    localStorage.removeItem('mvp_token'); localStorage.removeItem('mvp_site'); setSessionToken(null);
-    setIsSettingsLoaded(false); setTournaments([]); setGrid([]); setNotes({});
-    setSessionsHistory([]); setBalances({}); setSelectedRooms(Object.keys(ROOMS));
-    setActiveFormats({ isPko: true, isFreezeout: true, isTurbo: true }); setSortOrder('time');
-    setSiteSelectionId(null); setSiteCandidates([]); setOtp(''); setPassword('');
-    setAuthError(''); setAuthStep('login');
-  };
 
   const toggleRoom = (roomId: string) => setSelectedRooms(prev => prev.includes(roomId) ? prev.filter(id => id !== roomId) : [...prev, roomId]);
 
@@ -475,5 +397,5 @@ export function useAppController() {
 
 
 
-  return { saveNamedGrid, submitNamedGrid, loadNamedGrids, selectSavedGrid, savedGrids, isSaveGridModalOpen, setIsSaveGridModalOpen, newGridName, setNewGridName, gridDialogError, setGridDialogError, gridDialogSuccess, setGridDialogSuccess, isGridErrorOpen, setIsGridErrorOpen, isReplaceGridConfirmOpen, setIsReplaceGridConfirmOpen, pendingGridName, setPendingGridName, confirmReplaceSavedGrid, setAuthStep, setSiteSelectionId, setSiteCandidates, setAuthError, listRef, gridListRef, minBuyin, maxBuyin, minEv, setMinBuyin, setMaxBuyin, setMinEv, authStep, sessionToken, activeTab, setActiveTab, username, setUsername, password, setPassword, otp, setOtp, siteSelectionId, siteCandidates, authenticatedSite, authLoading, authError, tournaments, setTournaments, grid, setGrid, loading, groupByRoom, setGroupByRoom, gridActiveRoom, setGridActiveRoom, isGridRoomsOpen, setIsGridRoomsOpen, gridDropdownRef, activeFormats, setActiveFormats, structFilters, setStructFilters, priorityFilters, setPriorityFilters, pageSize, setPageSize, currentPage, setCurrentPage, sortOrder, setSortOrder, selectedRooms, setSelectedRooms, isRoomsDropdownOpen, setIsRoomsDropdownOpen, searchActiveRoom, setSearchActiveRoom, dropdownRef, calendarYear, calendarMonth, monthsNames, handlePrevMonth, handleNextMonth, getDaysInMonth, isRoomAllowed, toggleGrid, bulkAdd, balances, setBalances, modalBalances, setModalBalances, totalBankroll, updateBalance, dateFrom, setDateFrom, dateTo, setDateTo, isSettingsLoaded, setIsSettingsLoaded, activeStats, setActiveStats, showFineFiltersModal, setShowFineFiltersModal, notes, setNotes, sessionsHistory, setSessionsHistory, showSessionModal, setShowSessionModal, openFinishModal, setPresetDate, loadAllUserData, handleLogin, handleSiteSelect, handleMfa, logout, toggleRoom, fetchTournaments, getRoomStyle, getPriorityStyles, isOverlay, displayGrid, activeGridRooms, filteredGridBySelectedRoom, gridVariance, gridEndTime, gridPeakTables, totalBuyin, totalEV, availableTournamentsForFilter, activeRoomsForFilter, filteredTournaments, totalPages, searchResults, clearGrid, getNoteKey, saveNote, finishSession, clearHistory, chartData, renderGridCard, renderGridPanel };
+  return { saveNamedGrid, submitNamedGrid, loadNamedGrids, selectSavedGrid, savedGrids, isSaveGridModalOpen, setIsSaveGridModalOpen, newGridName, setNewGridName, gridDialogError, setGridDialogError, gridDialogSuccess, setGridDialogSuccess, isGridErrorOpen, setIsGridErrorOpen, isReplaceGridConfirmOpen, setIsReplaceGridConfirmOpen, pendingGridName, setPendingGridName, confirmReplaceSavedGrid, setAuthError, listRef, gridListRef, minBuyin, maxBuyin, minEv, setMinBuyin, setMaxBuyin, setMinEv, sessionToken, activeTab, setActiveTab, authError, tournaments, setTournaments, grid, setGrid, loading, groupByRoom, setGroupByRoom, gridActiveRoom, setGridActiveRoom, isGridRoomsOpen, setIsGridRoomsOpen, gridDropdownRef, activeFormats, setActiveFormats, structFilters, setStructFilters, priorityFilters, setPriorityFilters, pageSize, setPageSize, currentPage, setCurrentPage, sortOrder, setSortOrder, selectedRooms, setSelectedRooms, isRoomsDropdownOpen, setIsRoomsDropdownOpen, searchActiveRoom, setSearchActiveRoom, dropdownRef, calendarYear, calendarMonth, monthsNames, handlePrevMonth, handleNextMonth, getDaysInMonth, isRoomAllowed, toggleGrid, bulkAdd, balances, setBalances, modalBalances, setModalBalances, totalBankroll, updateBalance, dateFrom, setDateFrom, dateTo, setDateTo, isSettingsLoaded, setIsSettingsLoaded, activeStats, setActiveStats, showFineFiltersModal, setShowFineFiltersModal, notes, setNotes, sessionsHistory, setSessionsHistory, showSessionModal, setShowSessionModal, openFinishModal, setPresetDate, loadAllUserData, toggleRoom, fetchTournaments, getRoomStyle, getPriorityStyles, isOverlay, displayGrid, activeGridRooms, filteredGridBySelectedRoom, gridVariance, gridEndTime, gridPeakTables, totalBuyin, totalEV, availableTournamentsForFilter, activeRoomsForFilter, filteredTournaments, totalPages, searchResults, clearGrid, getNoteKey, saveNote, finishSession, clearHistory, chartData, renderGridCard, renderGridPanel };
 }
