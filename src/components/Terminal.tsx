@@ -26,6 +26,7 @@ export function Terminal({c}:{c:Controller}){
  const ids=new Set(grid.map(getUniqueId))
  const list=viewing?(group?c.displayGrid.filter(t=>t.room===group):c.displayGrid):only?c.filteredTournaments.filter(t=>ids.has(getUniqueId(t))):c.searchResults
  const page=()=>c.setCurrentPage(1)
+ function chooseRooms(rooms:string[]){c.setSelectedRooms(rooms);c.setSearchActiveRoom(null);page()}
  function reset(){
  c.setQuery('');c.setSearchActiveRoom(null);show(false);groupBy('');page()
  c.setMinBuyin(0);c.setMaxBuyin(1000);c.setMinEv(-10)
@@ -59,14 +60,17 @@ export function Terminal({c}:{c:Controller}){
    if(e.key==='Escape'){c.setIsRoomsDropdownOpen(false);c.dropdownRef.current?.querySelector('button')?.focus()}
  }}>
    <button aria-expanded={c.isRoomsDropdownOpen} onClick={()=>c.setIsRoomsDropdownOpen(!c.isRoomsDropdownOpen)}>
-     {c.selectedRooms.length===Object.keys(ROOMS).length?'Все румы':c.selectedRooms.length===1?ROOMS[c.selectedRooms[0]]:'Румы · '+c.selectedRooms.length}
+     {c.selectedRooms.length===Object.keys(ROOMS).length?'Все румы':!c.selectedRooms.length?'Выберите румы':c.selectedRooms.length===1?ROOMS[c.selectedRooms[0]]:'Румы · '+c.selectedRooms.length}
      <ChevronDown size={14}/>
    </button>
    {c.isRoomsDropdownOpen&&<div className="room-list" role="group" aria-label="Выбор румов">
-     <button onClick={()=>{c.setSelectedRooms(Object.keys(ROOMS));c.setSearchActiveRoom(null);page();c.setIsRoomsDropdownOpen(false)}}>Все румы</button>
+     <div className="room-actions">
+       <button onClick={()=>chooseRooms(Object.keys(ROOMS))}>Выбрать все</button>
+       <button onClick={()=>chooseRooms([])}>Убрать все</button>
+     </div>
      {Object.entries(ROOMS).map(([id,name])=><div key={id}>
        <input type="checkbox" aria-label={name} checked={c.selectedRooms.includes(id)}
-         disabled={c.selectedRooms.length===1&&c.selectedRooms.includes(id)}
+         
          onChange={()=>{c.toggleRoom(id);c.setSearchActiveRoom(null);page()}}/>
        <button title={'Только '+name} onClick={()=>{c.setSelectedRooms([id]);c.setSearchActiveRoom(null);page();c.setIsRoomsDropdownOpen(false)}}>{name}</button>
      </div>)}
@@ -95,10 +99,11 @@ export function Terminal({c}:{c:Controller}){
  <span>{parseNum(t.gtd)?'$'+parseNum(t.gtd).toLocaleString('en-US'):'—'}</span><span>{getRoomCurrency(t.room)}{parseNum(t.buyin).toFixed(2)}</span><span>{ev>0?'+':''}{money(ev)}</span>{picked?<Check size={17}/>:<Plus size={17}/>}</button>
  <button className="note" title="Заметка" aria-label={'Заметка · '+t.name} onClick={()=>c.setActiveStats(t)}><NotebookPen size={14} color={note?.text?'#b5ed80':undefined}/></button></div>})}
  </div></div>
- {!list.length&&<p>{c.loading?'Загрузка…':viewing?'Нет турниров в выбранной группе':'Нет турниров. Измените фильтры или загрузите расписание.'}</p>}
+ {!list.length&&<p>{!c.selectedRooms.length?'Выберите румы в меню над расписанием.':c.loading?'Загрузка…':viewing?'Нет турниров в выбранной группе':'Нет турниров. Измените фильтры или загрузите расписание.'}</p>}
  {!viewing&&!only&&c.totalPages>1&&<div className="pages">{[1,c.currentPage-1].map((n,i)=><button key={i} disabled={c.currentPage===1} onClick={()=>c.setCurrentPage(n)}>{i?'Назад':'«'}</button>)}{c.currentPage} / {c.totalPages}{[c.currentPage+1,c.totalPages].map((n,i)=><button key={i} disabled={c.currentPage>=c.totalPages} onClick={()=>c.setCurrentPage(n)}>{i?'»':'Далее'}</button>)}</div>}
  <LoadCurve grid={grid}/>
  </div></article>}</main></div>
 }
+
 
 
