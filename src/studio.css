@@ -1,0 +1,59 @@
+.studio{--bg:#111514;--fg:#e4eae6;--muted:#9ba8a3;--line:#303a36;--accent:#b5ed80;--fill:#202f26;background:var(--bg);color:var(--fg);min-height:100vh;font:14px/1.45 'Segoe UI',sans-serif;font-variant-numeric:tabular-nums}
+.studio :is(nav,header,.tools,h2,button,label){display:flex;align-items:center;gap:12px}
+.studio :is(nav,header,h2){justify-content:space-between}
+.studio nav{border-bottom:1px solid var(--line);padding:15px 4%}
+.studio strong{font:italic 900 23px Arial;letter-spacing:-1px;color:var(--accent)}
+.studio strong span{font:500 14px Arial;color:var(--fg);letter-spacing:0}
+.studio nav div{display:flex;gap:3px}
+.studio main{width:92%;max-width:1580px;margin:auto}
+.studio header{padding:28px 0 22px}
+.studio h1{font-size:32px;font-weight:600;letter-spacing:-1px}
+.studio :is(small,footer,.labels){color:var(--muted);font-size:13px}
+.studio :is(button,select,label){cursor:pointer;padding:8px 13px;border-radius:5px}
+.studio :is(select,label,.tools button){border:1px solid var(--line);background:var(--bg)}
+.studio input{width:100%;outline:none}
+.studio label:focus-within{outline:2px solid var(--accent)}
+.studio label{flex:1;max-width:340px}
+.studio .tools{margin-bottom:20px;flex-wrap:wrap}
+.studio .tools button{margin-left:auto}
+.studio button:hover,.studio button[aria-pressed=true]{background:var(--fill);color:var(--accent)}
+.studio article{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:30px}
+.studio aside{grid-column:2;grid-row:1;align-self:start;border-top:2px solid var(--accent);padding:16px 0}
+.studio h2{font-size:19px;font-weight:600}
+.studio em{font-style:normal;color:var(--accent)}
+.studio section{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:20px 0}
+.studio section b{display:block;font-size:22px;font-weight:500}
+.studio .slip button{width:100%;border-top:1px solid var(--line);padding:13px 0;border-radius:0}
+.studio .slip svg{margin-left:auto}
+.studio .slip time{color:var(--muted)}
+.studio .scroll{overflow:auto}
+.studio .sheet{min-width:665px}
+.studio .row{display:grid;grid-template-columns:60px 72px minmax(140px,1fr) 85px 80px 68px 20px;gap:10px;width:100%;text-align:left;border-bottom:1px solid var(--line);border-radius:0;padding:10px 12px;align-items:center}
+.studio .row span:nth-child(n+4){text-align:right}
+.studio .row svg{justify-self:end}
+.studio .row b{font-weight:550}
+.terminal .row :is(time,span){font-family:Consolas,monospace}
+.terminal .row[aria-pressed=true]{box-shadow:inset 2px 0 var(--accent)}
+.studio footer{padding:28px 0}
+.paper{--bg:#f6f3ec;--fg:#24231e;--muted:#68665e;--accent:#a4391b;--fill:#f4e3d7;--line:#d8d2c7}
+.paper h1{font:normal clamp(35px,5vw,74px) Georgia;letter-spacing:-.05em}
+.paper article{grid-template-columns:245px minmax(0,1fr);gap:5vw}
+.paper aside{grid-column:1;border-color:var(--fg)}
+.paper section{display:block}
+.paper section div{display:flex;align-items:baseline;justify-content:space-between;border-bottom:1px dotted var(--line);padding:5px 0}
+.paper .row{padding-block:16px}
+.paper .row b,.paper h2{font:normal 20px Georgia}
+.paper .row[aria-pressed=true]{background:transparent;color:var(--accent)}
+.paper .row:hover{background:var(--fill)}
+.paper nav{border-bottom:3px double var(--fg)}
+.track{--bg:#11182a;--fg:#eff3ff;--accent:#75d9fc;--fill:#1b3250;--line:#2f3a55;--muted:#a4b3d0}
+.track article{display:block}
+.track aside{display:flex;align-items:center;gap:6%;background:#19243c;padding:14px 24px;margin-bottom:22px;border:0}
+.track section{flex:1;grid-template-columns:repeat(4,1fr);padding:0}
+.track .sheet{min-width:935px}
+.track .row{grid-template-columns:56px 68px 165px 1fr 75px 65px 20px}
+.track .ticks{display:grid;grid-template-columns:repeat(9,1fr)}
+.track .lane{height:24px;position:relative;background:linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/11.111% 100%}
+.track i{position:absolute;top:5px;height:14px;background:#485779;border-radius:3px}
+.track [aria-pressed=true] i{background:var(--accent)}
+@media(max-width:1100px){.studio article{display:block}.studio .slip{display:none}.studio aside{display:block}.studio section{display:grid;grid-template-columns:repeat(4,1fr);padding:10px 0}.studio section div{display:block}.studio nav{flex-wrap:wrap}.studio nav div{order:3;width:100%}.studio nav button{flex:1;justify-content:center;padding:8px 2px}.studio section b{font-size:16px}.studio section{gap:5px}.studio h1{font-size:25px}.studio label{min-width:180px}.studio .tools button{margin-left:0}.studio header{padding:14px 0}.track aside{padding:10px}}
