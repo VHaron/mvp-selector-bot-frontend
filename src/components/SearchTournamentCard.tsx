@@ -57,7 +57,7 @@ export function SearchTournamentCard({
 
   return (
     <div
-      onClick={handleCardClick}
+      data-selected={isAdded} data-row="" onClick={handleCardClick}
       title={isAdded ? 'Нажмите, чтобы убрать турнир из сетки' : 'Нажмите, чтобы добавить турнир в сетку'}
       className={`rounded-xl px-3 py-2.5 border transition-all border-l-[3px] ${priorityBorder} cursor-pointer hover:border-slate-700 shadow-sm ${isAdded ? 'bg-emerald-950/90 border-transparent shadow-none' : 'bg-slate-900 border-slate-800'}`}
     >
@@ -84,7 +84,7 @@ export function SearchTournamentCard({
         </div>
       </div>
 
-      <div className="hidden xl:flex items-center justify-between gap-3 text-xs">
+      <div className="market hidden xl:flex items-center justify-between gap-3 text-xs">
         <div className="flex items-center gap-2 shrink-0 w-44">
           <RoomBadge roomName={t.room} getRoomStyle={getRoomStyle} />
           <span className="text-[10px] font-black tracking-wider text-cyan-400 bg-cyan-950/40 px-2 py-0.5 rounded border border-cyan-500/30">

@@ -1,6 +1,8 @@
+import {demo,previewCall} from './preview'
 import { API_BASE_URL } from '../constants';
 
 export const apiCall = async (endpoint: string, body: unknown) => {
+  if(demo) return previewCall(endpoint,body)
   const controller = new AbortController();
   const timeoutId = window.setTimeout(() => controller.abort(), 45_000);
   try {

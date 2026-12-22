@@ -1,4 +1,7 @@
-import { Search, ListTodo, Check, X, Ban, Flame, Wallet, TrendingUp, NotebookPen, LogOut, ChevronDown, SlidersHorizontal, ChevronLeft, ChevronRight, Spade } from 'lucide-react';
+import {useState} from 'react'
+import {demo} from '../services/preview'
+import {LoadCurve} from './LoadCurve'
+import { Search, ListTodo, Check, X, Ban, Flame, Wallet, TrendingUp, NotebookPen, LogOut, ChevronDown, SlidersHorizontal, ChevronLeft, ChevronRight } from 'lucide-react';
 import type { useAppController } from '../hooks/useAppController';
 import { LoginPanel } from './LoginPanel';
 import { SearchTournamentCard } from './SearchTournamentCard';
@@ -12,6 +15,7 @@ import { SavedGridModals } from './SavedGridModals';
 type AppController = ReturnType<typeof useAppController>;
 
 export function AppLayout(props: AppController) {
+  const [dense,compact]=useState(localStorage.getItem("density")==="compact")
   const { setAuthStep, setSiteSelectionId, setSiteCandidates, setAuthError, listRef, minBuyin, maxBuyin, minEv, setMinBuyin, setMaxBuyin, setMinEv, authStep, activeTab, setActiveTab, username, setUsername, password, setPassword, otp, setOtp, siteCandidates, authenticatedSite, authLoading, authError, grid, loading, structFilters, setStructFilters, priorityFilters, setPriorityFilters, pageSize, setPageSize, currentPage, setCurrentPage, selectedRooms, setSelectedRooms, isRoomsDropdownOpen, setIsRoomsDropdownOpen, searchActiveRoom, setSearchActiveRoom, dropdownRef, calendarYear, calendarMonth, monthsNames, handlePrevMonth, handleNextMonth, getDaysInMonth, toggleGrid, bulkAdd, balances, modalBalances, setModalBalances, totalBankroll, updateBalance, dateFrom, setDateFrom, dateTo, setDateTo, activeStats, setActiveStats, showFineFiltersModal, setShowFineFiltersModal, notes, sessionsHistory, showSessionModal, setShowSessionModal, setPresetDate, handleLogin, handleSiteSelect, handleMfa, logout, toggleRoom, fetchTournaments, getRoomStyle, getPriorityStyles, isOverlay, totalBuyin, totalEV, availableTournamentsForFilter, activeRoomsForFilter, filteredTournaments, totalPages, searchResults, getNoteKey, saveNote, finishSession, clearHistory, chartData, renderGridPanel, isSaveGridModalOpen, setIsSaveGridModalOpen, newGridName, setNewGridName, submitNamedGrid, gridDialogError, setGridDialogError, gridDialogSuccess, setGridDialogSuccess, isGridErrorOpen, setIsGridErrorOpen, isReplaceGridConfirmOpen, setIsReplaceGridConfirmOpen, pendingGridName, setPendingGridName, confirmReplaceSavedGrid } = props;
 
 
@@ -37,7 +41,7 @@ export function AppLayout(props: AppController) {
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-200 font-sans antialiased flex flex-col pb-20 xl:pb-0">
+    <div data-density={dense?"compact":"normal"} className="terminal min-h-screen bg-slate-950 text-slate-200 font-sans antialiased flex flex-col pb-20 xl:pb-0">
       
       <nav className="fixed bottom-0 left-0 right-0 bg-slate-950/95 backdrop-blur-md border-t border-slate-800/80 px-4 py-3 flex items-center justify-around z-40 xl:hidden shadow-2xl">
         <button onClick={() => setActiveTab('search')} title="Поиск турниров" className={`flex flex-col items-center gap-1 transition ${activeTab === 'search' ? 'text-cyan-400' : 'text-slate-500 hover:text-slate-300'}`}>
@@ -57,7 +61,7 @@ export function AppLayout(props: AppController) {
         </button>
         <button onClick={logout} title="Выйти" className="flex flex-col items-center gap-1 text-rose-500 hover:text-rose-400 transition">
           <LogOut size={20} />
-          <span className="text-[10px] font-bold uppercase tracking-wider">Выход</span>
+          <span className="text-[10px] font-bold uppercase tracking-wider">{demo?'Обновить':'Выход'}</span>
         </button>
       </nav>
 
@@ -65,7 +69,7 @@ export function AppLayout(props: AppController) {
       <aside className="hidden xl:flex w-20 bg-slate-950 border-r border-slate-800/80 flex-col items-center justify-between py-6 shrink-0 fixed top-0 h-screen z-40">
         <div className="flex flex-col items-center gap-6">
           <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-cyan-500/20 to-blue-500/10 border border-cyan-500/40 flex items-center justify-center shadow-[0_0_15px_rgba(6,182,212,0.2)]">
-            <Spade size={20} className="text-cyan-400 drop-shadow-[0_0_8px_rgba(6,182,212,0.8)] animate-pulse" fill="currentColor" />
+            <strong className="mark">MVP</strong>
           </div>
           <div className="flex flex-col gap-2">
             <button onClick={() => setActiveTab('search')} title="Поиск турниров" className={`w-12 h-12 rounded-2xl flex items-center justify-center transition ${activeTab === 'search' ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shadow-lg' : 'text-slate-500 hover:text-slate-300 hover:bg-slate-900'}`}><Search size={20} /></button>
@@ -86,12 +90,12 @@ export function AppLayout(props: AppController) {
         
         <header className="h-16 bg-slate-950/90 backdrop-blur-md border-b border-slate-800 px-4 md:px-8 flex justify-between items-center sticky top-0 z-30">
           <div className="text-xs font-black tracking-wider text-white uppercase">
-            {activeTab === 'search' && 'Поиск турниров'}
+            {activeTab === 'search' && 'Расписание'}
             {activeTab === 'grid' && 'Текущая сетка сессии'}
             {activeTab === 'diary' && 'Дневник сессий и банкролл'}
           </div>
           <div className="flex items-center gap-2">
-            <span className="hidden sm:inline text-[9px] font-black uppercase tracking-wider text-cyan-400 bg-cyan-950/40 border border-cyan-500/30 rounded-lg px-2 py-1">{authenticatedSite === 'globusmvp' ? 'GlobusMVP' : 'GlobusGo'}</span>
+            <span className="hidden sm:inline text-[9px] font-black uppercase tracking-wider text-cyan-400 bg-cyan-950/40 border border-cyan-500/30 rounded-lg px-2 py-1">{demo ? "Демо · локально" : authenticatedSite === 'globusmvp' ? 'GlobusMVP' : 'GlobusGo'}</span>
             <div className="bg-slate-900 border border-slate-800 px-3 md:px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-3 md:gap-6 shadow-sm">
             <div>Загрузка: <b className="text-emerald-400">${totalBuyin.toFixed(1)}</b></div>
             <div>EV: <b className={totalEV >= 0 ? 'text-blue-400' : 'text-rose-400'}>{totalEV > 0 ? '+' : ''}${totalEV.toFixed(1)}</b></div>
@@ -100,10 +104,11 @@ export function AppLayout(props: AppController) {
         </header>
 
         <main className="max-w-[1800px] w-full mx-auto px-3 md:px-6 py-6 md:py-8">
+          {demo&&<p className="notice">Демо · Данные хранятся в этом браузере. Даты и форматы доступны с Глобусом.</p>}
           
           {activeTab === 'search' && (
             <div className="flex flex-col xl:flex-row gap-4 items-start">
-              <div className="w-full xl:w-[75%] shrink-0 space-y-4">
+              <div className="w-full xl:flex-1 min-w-0 space-y-4">
                 
                 <div className="bg-slate-900 border border-slate-800/80 rounded-2xl p-4 md:p-5 shadow-xl space-y-4">
                   <div className="flex justify-between items-center flex-wrap gap-2">
@@ -191,7 +196,8 @@ export function AppLayout(props: AppController) {
                 </div>
                 
                 {/* === АНИМИРОВАННЫЙ СПИСОК ТУРНИРОВ С СУММАМИ В ВАЛЮТЕ РУМА === */}
-                <div ref={listRef} className="space-y-2 pt-1">
+                <div className="terminal-tools"><input placeholder="Поиск по названию" type="search" value={props.query} onChange={e=>{props.setQuery(e.target.value);setCurrentPage(1)}}/><button aria-pressed={dense} onClick={()=>{compact(!dense);localStorage.setItem("density",dense?"normal":"compact")}}>{dense?"Обычные строки":"Компактные строки"}</button></div>
+                <div ref={listRef} className="results">
                   {loading && [1, 2, 3, 4, 5, 6].map(i => <div key={i} className="h-16 bg-slate-900/40 rounded-xl border border-slate-800/40 animate-pulse"></div>)}
                   {filteredTournaments.length === 0 && !loading && (
                     <div className="text-center py-24 bg-slate-900/30 rounded-2xl border border-slate-800/50">
@@ -248,6 +254,7 @@ export function AppLayout(props: AppController) {
                     </div>
                   )}
 
+                  {searchResults.length>0 && <div className="columns"><span>Рум · Старт</span><span>Турнир</span><span>Бай-ин</span><span>GTD</span><span>Формат</span><span>EV</span><span/></div>}
                   {searchResults.map((t, index) => {
                     const note = notes[getNoteKey(t)];
                     const uniqueKey = `${getUniqueId(t)}_${index}`; 
@@ -322,7 +329,7 @@ export function AppLayout(props: AppController) {
                 )}
               </div>
 
-              <div className="hidden xl:block w-full xl:w-[25%] shrink-0 sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] pb-8 pr-1">
+              <div className="hidden xl:block w-full xl:w-[30%] xl:max-w-[410px] shrink-0 sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] pb-8 pr-1">
                 {renderGridPanel()}
               </div>
             </div>
@@ -339,6 +346,7 @@ export function AppLayout(props: AppController) {
               chartData={chartData} clearHistory={clearHistory}
             />
           )}
+        {activeTab!=='diary' && <LoadCurve grid={grid}/>}
         </main>
       </div>
 
@@ -445,3 +453,4 @@ export function AppLayout(props: AppController) {
     </div>
   );
 }
+
