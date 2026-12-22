@@ -55,7 +55,23 @@ export function Terminal({c}:{c:Controller}){
  <button onClick={()=>setActiveTab('search')}>К расписанию</button></div>:
  <><div className="tools">
  <label><Search size={16}/><input type="search" placeholder="Поиск турнира" value={c.query} onChange={e=>{c.setQuery(e.target.value);page()}}/></label>
- <select aria-label="Рум" value={c.searchActiveRoom||''} onChange={e=>{c.setSearchActiveRoom(e.target.value||null);page()}}><option value="">Все румы</option>{c.activeRoomsForFilter.map(r=><option key={r}>{r}</option>)}</select>
+ <div className="room-picker" ref={c.dropdownRef} onKeyDown={e=>{
+   if(e.key==='Escape'){c.setIsRoomsDropdownOpen(false);c.dropdownRef.current?.querySelector('button')?.focus()}
+ }}>
+   <button aria-expanded={c.isRoomsDropdownOpen} onClick={()=>c.setIsRoomsDropdownOpen(!c.isRoomsDropdownOpen)}>
+     {c.selectedRooms.length===Object.keys(ROOMS).length?'Все румы':c.selectedRooms.length===1?ROOMS[c.selectedRooms[0]]:'Румы · '+c.selectedRooms.length}
+     <ChevronDown size={14}/>
+   </button>
+   {c.isRoomsDropdownOpen&&<div className="room-list" role="group" aria-label="Выбор румов">
+     <button onClick={()=>{c.setSelectedRooms(Object.keys(ROOMS));c.setSearchActiveRoom(null);page();c.setIsRoomsDropdownOpen(false)}}>Все румы</button>
+     {Object.entries(ROOMS).map(([id,name])=><div key={id}>
+       <input type="checkbox" aria-label={name} checked={c.selectedRooms.includes(id)}
+         disabled={c.selectedRooms.length===1&&c.selectedRooms.includes(id)}
+         onChange={()=>{c.toggleRoom(id);c.setSearchActiveRoom(null);page()}}/>
+       <button title={'Только '+name} onClick={()=>{c.setSelectedRooms([id]);c.setSearchActiveRoom(null);page();c.setIsRoomsDropdownOpen(false)}}>{name}</button>
+     </div>)}
+   </div>}
+ </div>
  <button onClick={()=>c.setShowFineFiltersModal(true)} title="Фильтры"><SlidersHorizontal size={16}/></button>
  <button aria-expanded={expanded} onClick={()=>expand(!expanded)}>Параметры<ChevronDown size={13}/></button>
  <button aria-pressed={only} onClick={()=>show(!only)}>В сетке · {grid.length}</button>
@@ -63,7 +79,7 @@ export function Terminal({c}:{c:Controller}){
  {expanded&&<div className="options">
  <div><button onClick={()=>c.setPresetDate('today')}>Сегодня</button><button onClick={()=>c.setPresetDate('tomorrow')}>Завтра</button><button onClick={()=>c.setPresetDate('clear')}>Любая дата</button>
  <input aria-label="С" type="datetime-local" value={c.dateFrom} onChange={e=>c.setDateFrom(e.target.value)}/><input aria-label="До" type="datetime-local" value={c.dateTo} onChange={e=>c.setDateTo(e.target.value)}/></div>
- <div><button onClick={()=>{c.setSelectedRooms(c.selectedRooms.length===Object.keys(ROOMS).length?[]:Object.keys(ROOMS));c.setSearchActiveRoom(null);page()}}>Все / снять</button>{Object.entries(ROOMS).map(([id,r])=><button key={id} aria-pressed={c.selectedRooms.includes(id)} onClick={()=>{c.toggleRoom(id);c.setSearchActiveRoom(null);page()}}>{r}</button>)}</div>
+
  <div><button onClick={()=>c.bulkAdd('top')}>+ Первый приоритет</button><button onClick={()=>c.bulkAdd('overlay')}>+ Оверлеи</button><button aria-pressed={dense} onClick={()=>{compact(!dense);localStorage.setItem('density',dense?'normal':'compact')}}>Компактные строки</button>
  <button className="finish" onClick={()=>{page();c.fetchTournaments()}} disabled={c.loading}>Найти</button></div>
  {demo&&<small>Локальный пример. Даты и структуры применяются при подключении Глобуса.</small>}</div>}
@@ -84,4 +100,5 @@ export function Terminal({c}:{c:Controller}){
  <LoadCurve grid={grid}/>
  </div></article>}</main></div>
 }
+
 

@@ -95,3 +95,11 @@ button,summary,select{cursor:pointer}
 .studio .tools{gap:6px}.studio .tools button,.studio .tools select{font-size:12px;padding:8px}
 .studio nav button{font-size:13px}.studio section small{font-size:11px}
 }
+.studio .room-picker{position:relative}
+.studio .room-list{position:absolute;top:calc(100% + 5px);left:0;z-index:20;background:#171d1a;border:1px solid #35413b;border-radius:6px;padding:5px;width:174px;max-height:min(55vh,495px);overflow:auto;box-shadow:0 8px 24px #0005}
+.studio .room-list>div{display:flex;align-items:center;gap:5px;padding-left:10px}
+.studio .room-list input{width:16px;height:16px;accent-color:var(--accent);cursor:pointer}
+.studio .room-list button{width:100%;border:0;text-align:left;background:transparent;padding:6px 10px}
+.studio .room-list>button{border-bottom:1px solid var(--line);color:var(--accent)}
+.studio .room-list button:hover{background:var(--fill)}
+@media(max-width:650px){.studio .room-list{left:auto;right:0}}
