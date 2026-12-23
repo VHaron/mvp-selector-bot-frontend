@@ -1403,9 +1403,9 @@ dialog.terminal-sheet {
   .studio .search-spinner { animation: none; }
 }
 
-:is(.priority-badge, .tournament-name)[data-priority="1"] { --rank-color: #72cf97; }
-:is(.priority-badge, .tournament-name)[data-priority="2"] { --rank-color: #e7c462; }
-:is(.priority-badge, .tournament-name)[data-priority="3"] { --rank-color: #ee7c78; }
+:is(.priority-badge, .tournament-name)[data-priority="1"] { --rank-color: #50fa88; }
+:is(.priority-badge, .tournament-name)[data-priority="2"] { --rank-color: #ffe441; }
+:is(.priority-badge, .tournament-name)[data-priority="3"] { --rank-color: #ff6969; }
 i.priority-badge[data-priority] {
   display: inline-block;
   width: 7px;
