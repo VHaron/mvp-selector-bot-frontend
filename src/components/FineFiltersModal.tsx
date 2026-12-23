@@ -1,3 +1,4 @@
+import { PriorityBadge } from "./PriorityBadge";
 import { Sheet } from "./Sheet";
 import type { Dispatch, SetStateAction } from "react";
 
@@ -113,7 +114,7 @@ export function FineFiltersModal(props: Props) {
               setPriorityFilters((prev) => ({ ...prev, [key]: !prev[key] }))
             }
           >
-            {label}
+            <PriorityBadge value={key.slice(1)} />{label}
           </button>
         ))}
       </div>

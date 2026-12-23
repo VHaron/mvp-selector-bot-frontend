@@ -54,6 +54,13 @@ const type = async (input, text) => {
   await tick();
   assert.equal(all("[data-row]").length, 16);
   assert.equal(all(".slip button").length, 5);
+  for (const rank of ["1", "2", "3"]) {
+    const badge = get('[data-row] [data-priority="'+rank+'"]');
+    assert.equal(badge.textContent, rank);
+    assert.equal(badge.title, "Приоритет " + rank);
+  }
+  assert.equal(all(".slip .priority-badge").length,5);
+  console.log("PRIORITIES PASS");
   const rooms = label => all('[aria-label="'+label+'"] button');
   const left = rooms("Румы расписания")[1];
   const right = rooms("Румы моей сетки")[1];

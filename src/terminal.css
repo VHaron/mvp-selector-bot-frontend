@@ -1402,3 +1402,20 @@ dialog.terminal-sheet {
 @media (prefers-reduced-motion: reduce) {
   .studio .search-spinner { animation: none; }
 }
+
+.priority-badge[data-priority="1"] { --rank-color: #82e6a0; }
+.priority-badge[data-priority="2"] { --rank-color: #ffda57; }
+.priority-badge[data-priority="3"] { --rank-color: #ff8585; }
+i.priority-badge[data-priority] {
+  display: inline-grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  margin-right: 6px;
+  border-radius: 4px;
+  background: var(--rank-color);
+  color: #101714;
+  font: 750 12px/1 system-ui, sans-serif;
+  vertical-align: middle;
+  flex: none;
+}

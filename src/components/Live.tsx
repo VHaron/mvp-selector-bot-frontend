@@ -1,3 +1,4 @@
+import { PriorityBadge } from "./PriorityBadge";
 import { useConfirmation } from "./Sheet";
 import { useEffect, useState } from "react";
 import type { Tournament, SessionData } from "../types";
@@ -193,7 +194,7 @@ export function Live({
           <time>
             {clock(start(e.t))} · {e.t.room}
           </time>
-          <b>{e.t.name}</b>
+          <b><PriorityBadge value={e.t.priority} />{e.t.name}</b>
           <small>{e.status}</small>
           {e.status === "План" && (
             <>

@@ -1,3 +1,4 @@
+import { PriorityBadge } from "./PriorityBadge";
 import {readTerminal, useSaving, flush} from "../services/terminalStore";
 import { Sheet } from "./Sheet";
 import { usePlanner } from "./Planner";
@@ -215,6 +216,7 @@ export function Terminal({ c }: { c: Controller }) {
                   >
                     <time>{time(t)}</time>
                     <span>
+                      <PriorityBadge value={t.priority} />
                       {cleanTournamentName(t.name)}
                       <small>
                         {" "}
@@ -527,6 +529,7 @@ export function Terminal({ c }: { c: Controller }) {
                           <time>{time(t)}</time>
                           <small>{t.room}</small>
                           <b className={skip ? "line-through" : ""}>
+                            <PriorityBadge value={t.priority} />
                             {cleanTournamentName(t.name)}
                             {note?.tag === "must" ? " ★" : ""}
                             {c.isOverlay(t) && (
