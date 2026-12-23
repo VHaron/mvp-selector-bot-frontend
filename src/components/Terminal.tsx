@@ -1,4 +1,4 @@
-import { PriorityBadge } from "./PriorityBadge";
+import { TournamentName } from "./PriorityBadge";
 import {readTerminal, useSaving, flush} from "../services/terminalStore";
 import { Sheet } from "./Sheet";
 import { usePlanner } from "./Planner";
@@ -40,15 +40,6 @@ import { LoadCurve } from "./LoadCurve";
 
 type Controller = ReturnType<typeof useAppController>;
 const money = (n: number) => "$" + n.toFixed(2);
-function TournamentName({ name }: { name: string }) {
-  return (
-    <span className="tournament-name" title={name}
-      onClick={event => event.stopPropagation()}>
-      {cleanTournamentName(name)}
-    </span>
-  );
-}
-
 function RoomTabs({label, items, active, select}: {
   label: string;
   items: Tournament[];
@@ -225,8 +216,7 @@ export function Terminal({ c }: { c: Controller }) {
                   >
                     <time>{time(t)}</time>
                     <span>
-                      <PriorityBadge value={t.priority} />
-                      <TournamentName name={t.name} />
+                      <TournamentName name={t.name} priority={t.priority} text={cleanTournamentName(t.name)} />
                       <small>
                         {" "}
                         {t.room} · {getRoomCurrency(t.room)}
@@ -538,8 +528,7 @@ export function Terminal({ c }: { c: Controller }) {
                           <time>{time(t)}</time>
                           <small>{t.room}</small>
                           <b className={skip ? "line-through" : ""}>
-                            <PriorityBadge value={t.priority} />
-                            <TournamentName name={t.name} />
+                            <TournamentName name={t.name} priority={t.priority} text={cleanTournamentName(t.name)} />
                             {note?.tag === "must" ? " ★" : ""}
                             {c.isOverlay(t) && (
                               <Flame size={13} aria-label="Расчётный оверлей" />

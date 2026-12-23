@@ -55,11 +55,10 @@ const type = async (input, text) => {
   assert.equal(all("[data-row]").length, 16);
   assert.equal(all(".slip button").length, 5);
   for (const rank of ["1", "2", "3"]) {
-    const badge = get('[data-row] [data-priority="'+rank+'"]');
-    assert.equal(badge.getAttribute("aria-label"), "Приоритет " + rank);
-    assert.equal(badge.title, "Приоритет " + rank);
+    const title = get('[data-row] .tournament-name[data-priority="'+rank+'"]');
+    assert(title.title.endsWith("Приоритет " + rank));
   }
-  assert.equal(all(".slip .priority-badge").length,5);
+  assert.equal(all(".slip .tournament-name[data-priority]").length,5);
   console.log("PRIORITIES PASS");
   for (const target of ["[data-selected=false]", "[data-selected=true]", ".slip button"]) {
     get(target + " .tournament-name").click();

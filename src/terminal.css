@@ -1403,9 +1403,9 @@ dialog.terminal-sheet {
   .studio .search-spinner { animation: none; }
 }
 
-.priority-badge[data-priority="1"] { --rank-color: #72cf97; }
-.priority-badge[data-priority="2"] { --rank-color: #e7c462; }
-.priority-badge[data-priority="3"] { --rank-color: #ee7c78; }
+:is(.priority-badge, .tournament-name)[data-priority="1"] { --rank-color: #72cf97; }
+:is(.priority-badge, .tournament-name)[data-priority="2"] { --rank-color: #e7c462; }
+:is(.priority-badge, .tournament-name)[data-priority="3"] { --rank-color: #ee7c78; }
 i.priority-badge[data-priority] {
   display: inline-block;
   width: 7px;
@@ -1417,9 +1417,10 @@ i.priority-badge[data-priority] {
   flex: none;
 }
 .studio .row b span.tournament-name,
+.studio .play span.tournament-name,
 .studio .slip span.tournament-name {
   font: inherit;
-  color: inherit;
+  color: var(--rank-color, inherit);
   margin: 0;
   cursor: text;
   -webkit-user-select: text;
