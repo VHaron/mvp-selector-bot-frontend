@@ -1403,19 +1403,29 @@ dialog.terminal-sheet {
   .studio .search-spinner { animation: none; }
 }
 
-.priority-badge[data-priority="1"] { --rank-color: #82e6a0; }
-.priority-badge[data-priority="2"] { --rank-color: #ffda57; }
-.priority-badge[data-priority="3"] { --rank-color: #ff8585; }
+.priority-badge[data-priority="1"] { --rank-color: #72cf97; }
+.priority-badge[data-priority="2"] { --rank-color: #e7c462; }
+.priority-badge[data-priority="3"] { --rank-color: #ee7c78; }
 i.priority-badge[data-priority] {
-  display: inline-grid;
-  place-items: center;
-  width: 17px;
-  height: 17px;
-  margin-right: 6px;
-  border-radius: 4px;
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin: 0 9px 2px 2px;
+  border-radius: 50%;
   background: var(--rank-color);
-  color: #101714;
-  font: 750 12px/1 system-ui, sans-serif;
   vertical-align: middle;
   flex: none;
+}
+.studio .row b span.tournament-name,
+.studio .slip span.tournament-name {
+  font: inherit;
+  color: inherit;
+  margin: 0;
+  cursor: text;
+  -webkit-user-select: text;
+  user-select: text;
+}
+.studio .tournament-name::selection {
+  background: #b5ed80;
+  color: #101714;
 }

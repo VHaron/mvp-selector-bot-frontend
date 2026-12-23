@@ -40,6 +40,15 @@ import { LoadCurve } from "./LoadCurve";
 
 type Controller = ReturnType<typeof useAppController>;
 const money = (n: number) => "$" + n.toFixed(2);
+function TournamentName({ name }: { name: string }) {
+  return (
+    <span className="tournament-name" title={name}
+      onClick={event => event.stopPropagation()}>
+      {cleanTournamentName(name)}
+    </span>
+  );
+}
+
 function RoomTabs({label, items, active, select}: {
   label: string;
   items: Tournament[];
@@ -217,7 +226,7 @@ export function Terminal({ c }: { c: Controller }) {
                     <time>{time(t)}</time>
                     <span>
                       <PriorityBadge value={t.priority} />
-                      {cleanTournamentName(t.name)}
+                      <TournamentName name={t.name} />
                       <small>
                         {" "}
                         {t.room} · {getRoomCurrency(t.room)}
@@ -530,7 +539,7 @@ export function Terminal({ c }: { c: Controller }) {
                           <small>{t.room}</small>
                           <b className={skip ? "line-through" : ""}>
                             <PriorityBadge value={t.priority} />
-                            {cleanTournamentName(t.name)}
+                            <TournamentName name={t.name} />
                             {note?.tag === "must" ? " ★" : ""}
                             {c.isOverlay(t) && (
                               <Flame size={13} aria-label="Расчётный оверлей" />
