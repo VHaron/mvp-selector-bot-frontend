@@ -1,4 +1,4 @@
-import {readTerminal, writeTerminal, useSaving, flush} from "../services/terminalStore";
+import {readTerminal, useSaving, flush} from "../services/terminalStore";
 import { Sheet } from "./Sheet";
 import { usePlanner } from "./Planner";
 import { Live, records, resultKey, numbers } from "./Live";
@@ -16,7 +16,6 @@ import {
   ChevronDown,
   Flame,
   Star,
-  ListCollapse,
   Save,
   FolderOpen,
 } from "lucide-react";
@@ -80,9 +79,6 @@ const tabs = [
 export function Terminal({ c }: { c: Controller }) {
   const saving = useSaving();
   const [only, show] = useState(false);
-  const [dense, compact] = useState(
-    readTerminal("density") === "compact",
-  );
   const [group, groupBy] = useState("");
   const [confirm, ask] = useState(false);
   const { grid, activeTab, setActiveTab, totalEV, gridEndTime } = c;
@@ -139,7 +135,7 @@ export function Terminal({ c }: { c: Controller }) {
   return (
     <div
       className="studio terminal"
-      data-density={dense ? "compact" : "normal"}
+      data-density="compact"
     >
       <nav>
         <strong>
@@ -442,14 +438,6 @@ export function Terminal({ c }: { c: Controller }) {
                       <button aria-label="Добавить турниры с оверлеем"
                         title="Добавить турниры с оверлеем" onClick={() => plan.bulk("overlay")}>
                         <Flame size={16} /><Plus size={10} />
-                      </button>
-                      <button aria-label="Компактные строки" aria-pressed={dense}
-                        title={dense ? "Вернуть обычные строки" : "Компактные строки"}
-                        onClick={() => {
-                          compact(!dense);
-                          writeTerminal("density", dense ? "normal" : "compact");
-                        }}>
-                        <ListCollapse size={17} />
                       </button>
                     </div>
                     <button aria-pressed={only} onClick={() => show(!only)}>
