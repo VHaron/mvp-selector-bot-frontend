@@ -1309,3 +1309,31 @@ dialog.terminal-sheet {
     justify-content: center;
   }
 }
+
+.studio .room-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 7px 0;
+  max-height: 108px;
+  overflow-y: auto;
+  flex: none;
+}
+.studio .room-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  min-height: 26px;
+  font-size: 12px;
+  border: 1px solid #ffffff24;
+  border-radius: 5px;
+  white-space: nowrap;
+}
+.studio .room-tabs button span { opacity: .7; font-variant-numeric: tabular-nums; }
+.studio .room-tabs button:hover { border-color: var(--accent); }
+.studio .room-tabs button[aria-pressed="true"] {
+  color: #152012;
+  background: var(--accent);
+  border-color: var(--accent);
+}

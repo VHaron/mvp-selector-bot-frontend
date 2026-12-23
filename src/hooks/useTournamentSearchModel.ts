@@ -34,17 +34,19 @@ export function useTournamentSearchModel({
     Array.from(new Set(availableTournamentsForFilter.map(item => item.room))).sort(),
   [availableTournamentsForFilter]);
 
-  const filteredTournaments = useMemo(() => tournaments
+  const roomCandidates = useMemo(() => availableTournamentsForFilter
     .filter(item => {
-      if (isStartedTooLongAgo(item.time_start, item.day_week, item.room) || !isRoomAllowed(item.room)) return false;
-      if (searchActiveRoom && item.room !== searchActiveRoom) return false;
       const buyin = parseNum(item.buyin);
       return buyin >= minBuyin && buyin <= maxBuyin && parseNum(item.ev_mtt) >= minEv;
     })
     .sort((a, b) => sortOrder === 'tier'
       ? tierId(a) - tierId(b)
       : 0),
-  [tournaments, isRoomAllowed, searchActiveRoom, minBuyin, maxBuyin, minEv, sortOrder]);
+  [availableTournamentsForFilter, minBuyin, maxBuyin, minEv, sortOrder]);
+
+  const filteredTournaments = useMemo(() => searchActiveRoom
+    ? roomCandidates.filter(t => t.room === searchActiveRoom)
+    : roomCandidates, [roomCandidates, searchActiveRoom]);
 
   const totalPages = Math.ceil(filteredTournaments.length / pageSize) || 1;
   const searchResults = useMemo(() => {
@@ -52,5 +54,5 @@ export function useTournamentSearchModel({
     return filteredTournaments.slice(start, start + pageSize);
   }, [filteredTournaments, currentPage, pageSize]);
 
-  return { availableTournamentsForFilter, activeRoomsForFilter, filteredTournaments, totalPages, searchResults };
+  return { roomCandidates, availableTournamentsForFilter, activeRoomsForFilter, filteredTournaments, totalPages, searchResults };
 }

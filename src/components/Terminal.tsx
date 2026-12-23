@@ -3,7 +3,7 @@ import { Sheet } from "./Sheet";
 import { usePlanner } from "./Planner";
 import { Live, records, resultKey, numbers } from "./Live";
 import { clock, measure } from "../planning";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Check,
   Plus,
@@ -36,6 +36,28 @@ import { LoadCurve } from "./LoadCurve";
 
 type Controller = ReturnType<typeof useAppController>;
 const money = (n: number) => "$" + n.toFixed(2);
+function RoomTabs({label, items, active, select}: {
+  label: string;
+  items: Tournament[];
+  active: string;
+  select: (room: string) => void;
+}) {
+  const counts = new Map<string, number>();
+  for (const {room} of items) counts.set(room, (counts.get(room) ?? 0) + 1);
+  if (!counts.size && !active) return null;
+  if (active && !counts.has(active)) counts.set(active, 0);
+  return (
+    <div className="room-tabs" role="group" aria-label={label}>
+      {["", ...Array.from(counts.keys()).sort()].map(room => (
+        <button key={room} aria-pressed={active === room}
+          onClick={() => select(room === active ? "" : room)}>
+          {room || "Все"} <span>{room ? counts.get(room) : items.length}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
 const time = (t: Tournament) =>
   formatLocalTime(t.time_start, t.day_week, t.room);
 const start = (t: Tournament) =>
@@ -63,8 +85,16 @@ export function Terminal({ c }: { c: Controller }) {
   const live = activeTab === "live";
   const running = !!JSON.parse(readTerminal("terminal-live") || "null");
   const viewing = activeTab === "grid";
+  const [side, setSide] = useState("");
+  useEffect(() => {
+    if (side && !grid.some(t => t.room === side)) setSide("");
+    if (group && !grid.some(t => t.room === group)) groupBy("");
+  }, [grid, side, group]);
   const sorted = [...grid].sort((a, b) => start(a) - start(b));
   const ids = new Set(grid.map(getUniqueId));
+  const candidates = only
+    ? c.roomCandidates.filter(t => ids.has(getUniqueId(t)))
+    : c.roomCandidates;
   const list = viewing
     ? group
       ? c.displayGrid.filter((t) => t.room === group)
@@ -175,8 +205,9 @@ export function Terminal({ c }: { c: Controller }) {
                 ))}
               </section>
               {plan.head}
-              <div className="slip">
-                {sorted.map((t) => (
+              <RoomTabs label="Румы моей сетки" items={grid} active={side} select={setSide} />
+              <div className="slip" key={side}>
+                {sorted.filter(t => !side || t.room === side).map((t) => (
                   <button
                     key={getUniqueId(t)}
                     onClick={() => plan.toggle(t)}
@@ -299,16 +330,6 @@ export function Terminal({ c }: { c: Controller }) {
                     <option value="buyin">По бай-ину</option>
                     <option value="ev">По EV</option>
                     <option value="tier">По рейтингу</option>
-                  </select>
-                  <select
-                    value={group}
-                    aria-label="Рум в сетке"
-                    onChange={(e) => groupBy(e.target.value)}
-                  >
-                    <option value="">Все румы</option>
-                    {c.activeGridRooms.map((r) => (
-                      <option key={r}>{r}</option>
-                    ))}
                   </select>
                   <button onClick={() => setActiveTab("search")}>
                     К расписанию
@@ -493,7 +514,13 @@ export function Terminal({ c }: { c: Controller }) {
                 </>
               )}
               {c.authError && <p role="alert">{c.authError}</p>}
-              <div className="scroll">
+              {viewing ? (
+                <RoomTabs label="Румы в сетке" items={c.displayGrid} active={group} select={groupBy} />
+              ) : (
+                <RoomTabs label="Румы расписания" items={candidates} active={c.searchActiveRoom || ""}
+                  select={room => { c.setSearchActiveRoom(room || null); page(); }} />
+              )}
+              <div className="scroll" key={viewing ? group : c.searchActiveRoom}>
                 <div className="sheet">
                   <div className="row labels">
                     <span>Старт</span>
