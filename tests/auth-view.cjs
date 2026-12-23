@@ -61,6 +61,7 @@ const responses = {
   mfa: { status: "success", site: "globusgo" },
 };
 const calls = [];
+let finishSearch;
 w.fetch = async (url, options) => {
   if(url==="/rates/eur-usd") return {ok:true,text:async()=>'<Cube time="2026-01-02"><Cube currency="USD" rate="1.123"/></Cube>'};
   if(url.endsWith("/save_terminal")){
@@ -69,6 +70,10 @@ w.fetch = async (url, options) => {
   }
   const key = url.split("/").pop();
   calls.push(key);
+  if(key==="tournaments") {
+    await new Promise(resolve => {finishSearch=resolve});
+    responses.tournaments={status:"success",data:[]};
+  }
   return {
     ok: true,
     json: async () => responses[key] || { status: "success" },
@@ -87,6 +92,20 @@ w.fetch = async (url, options) => {
   await click("Подтвердить");
   assert.deepEqual(calls.slice(0, 3), ["login", "select_site", "mfa"]);
   assert(get(".studio"));
+  get('button[title="Фильтры"]').click();
+  await tick();
+  await click("50");
+  await click("Готово");
+  await click("Завтра");
+  assert(!calls.includes("tournaments"));
+  await click("Найти");
+  assert(get(".search-spinner"));
+  assert(get(".schedule-range button[type=submit]").disabled);
+  assert.equal(calls.filter(k=>k==="tournaments").length,1);
+  finishSearch();
+  await tick();
+  assert(!get(".search-spinner"));
+  console.log("MANUAL SEARCH PASS");
   await click("Лимиты · 0");
   await click("Получить курс ЕЦБ");
   assert(!calls.includes("save_terminal"));

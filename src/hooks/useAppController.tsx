@@ -43,7 +43,6 @@ export function useAppController() {
 
   const [query,setQuery]=useState('');
   const [tournaments, setTournaments] = useState<Tournament[]>([]);
-  const matches=useMemo(()=>tournaments.filter(t=>t.name.toLowerCase().includes(query.trim().toLowerCase())),[tournaments,query]);
   const [grid, setGrid] = useState<Tournament[]>([]);
   const [savedGrids, setSavedGrids] = useState<Record<string, Tournament[]>>({});
   const [isSavedGridsOpen, setIsSavedGridsOpen] = useState(false);
@@ -89,12 +88,19 @@ export function useAppController() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  const draft = { query, selectedRooms, minBuyin, maxBuyin, minEv, pageSize };
+  const [applied, setApplied] = useState(draft);
+  const matches = useMemo(() => {
+    const term = applied.query.trim().toLowerCase();
+    return tournaments.filter(t => t.name.toLowerCase().includes(term));
+  }, [tournaments, applied.query]);
+  const requestId = useRef(0);
   const isRoomAllowed = useCallback((roomName: string) => {
     if (!roomName) return false;
     const roomId = getRoomIdByName(roomName);
     if (!roomId) return false; 
-    return selectedRooms.includes(roomId);
-  }, [selectedRooms]);
+    return applied.selectedRooms.includes(roomId);
+  }, [applied.selectedRooms]);
 
   const toggleGrid = (t: Tournament) => {
     const targetId = getUniqueId(t);
@@ -270,6 +276,8 @@ export function useAppController() {
     if(demo){location.reload();return}
     const oldToken=localStorage.getItem('mvp_token');
     if(oldToken) void apiCall('logout',{session_token:oldToken}).catch(()=>{});
+    requestId.current++;
+    setLoading(false);
     restoreTerminal('');
     setSavedGrids({});
     localStorage.removeItem('mvp_token'); localStorage.removeItem('mvp_site'); setSessionToken(null);
@@ -283,8 +291,14 @@ export function useAppController() {
   const toggleRoom = (roomId: string) => setSelectedRooms(prev => prev.includes(roomId) ? prev.filter(id => id !== roomId) : [...prev, roomId]);
 
   const fetchTournaments = async () => {
-    if (!sessionToken) return;
-    setLoading(true); setAuthError(''); setCurrentPage(1);
+    if (!sessionToken || loading) return;
+    if (!selectedRooms.length) {
+      setAuthError('Выберите хотя бы один рум.');
+      return;
+    }
+    const id = ++requestId.current;
+    setLoading(true);
+    setAuthError('');
     try {
       const formatApiDate = (dateStr: string) => dateStr ? dateStr.replace('T', ' ') + ':00' : '';
       const data = await apiCall('tournaments', { 
@@ -306,10 +320,15 @@ export function useAppController() {
           priority3: priorityFilters.p3 ? '1' : '0' 
         } 
       });
+      if (id !== requestId.current) return;
       if (data.detail) { if (data.status_code === 401) logout(); else setAuthError(data.detail); return; }
-      if (data.status === 'success') { setTournaments(data.data); setSearchActiveRoom(null); }
-    } catch (error) { setAuthError(error instanceof Error ? error.message : 'Не удалось загрузить турниры'); } 
-    finally { setLoading(false); }
+      if (data.status !== 'success' || !Array.isArray(data.data)) throw Error('Не удалось загрузить турниры');
+      setApplied(draft);
+      setTournaments(data.data);
+      setCurrentPage(1);
+      setSearchActiveRoom(null);
+    } catch (error) { if (id === requestId.current) setAuthError(error instanceof Error ? error.message : 'Не удалось загрузить турниры'); }
+    finally { if (id === requestId.current) setLoading(false); }
   };
 
   const getRoomStyle = (roomName: string) => {
@@ -339,7 +358,7 @@ export function useAppController() {
   );
 
   const { roomCandidates, availableTournamentsForFilter, activeRoomsForFilter, filteredTournaments, totalPages, searchResults } = useTournamentSearchModel({
-    tournaments:matches, isRoomAllowed, searchActiveRoom, minBuyin, maxBuyin, minEv, sortOrder, pageSize, currentPage,
+    tournaments:matches, isRoomAllowed, searchActiveRoom, minBuyin: applied.minBuyin, maxBuyin: applied.maxBuyin, minEv: applied.minEv, sortOrder, pageSize: applied.pageSize, currentPage,
   });
 
   const clearGrid = () => setGrid([]);

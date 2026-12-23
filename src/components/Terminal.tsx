@@ -8,6 +8,7 @@ import {
   Check,
   Plus,
   Search,
+  LoaderCircle,
   RotateCcw,
   X,
   SlidersHorizontal,
@@ -108,15 +109,11 @@ export function Terminal({ c }: { c: Controller }) {
   const page = () => c.setCurrentPage(1);
   function chooseRooms(rooms: string[]) {
     c.setSelectedRooms(rooms);
-    c.setSearchActiveRoom(null);
-    page();
   }
   function reset() {
     c.setQuery("");
-    c.setSearchActiveRoom(null);
     show(false);
     groupBy("");
-    page();
     c.setMinBuyin(0);
     c.setMaxBuyin(1000);
     c.setMinEv(-10);
@@ -349,7 +346,6 @@ export function Terminal({ c }: { c: Controller }) {
                         value={c.query}
                         onChange={(e) => {
                           c.setQuery(e.target.value);
-                          page();
                         }}
                       />
                     </label>
@@ -404,16 +400,12 @@ export function Terminal({ c }: { c: Controller }) {
                                 checked={c.selectedRooms.includes(id)}
                                 onChange={() => {
                                   c.toggleRoom(id);
-                                  c.setSearchActiveRoom(null);
-                                  page();
                                 }}
                               />
                               <button
                                 title={"Только " + name}
                                 onClick={() => {
                                   c.setSelectedRooms([id]);
-                                  c.setSearchActiveRoom(null);
-                                  page();
                                   c.setIsRoomsDropdownOpen(false);
                                 }}
                               >
@@ -444,11 +436,10 @@ export function Terminal({ c }: { c: Controller }) {
                       В сетке · {grid.length}
                     </button>
                   </div>
-                  <form className="schedule-range" aria-label="Период расписания"
+                  <form className="schedule-range" aria-busy={c.loading} aria-label="Период расписания"
                     onSubmit={event => {
                       event.preventDefault();
                       if (c.loading) return;
-                      page();
                       c.fetchTournaments();
                     }}>
                     <div className="range-shortcuts">
@@ -466,7 +457,8 @@ export function Terminal({ c }: { c: Controller }) {
                         onChange={e => c.setDateTo(e.target.value)} />
                     </label>
                     <button type="submit" disabled={c.loading} title={demo ? "Применить фильтры" : "Загрузить из Глобуса"}>
-                      <Search size={15} /> {c.loading ? "Поиск…" : "Найти"}
+                      {c.loading ? <LoaderCircle className="search-spinner" size={16} /> : <Search size={15} />}
+                      <span role="status">{c.loading ? "Поиск…" : "Найти"}</span>
                     </button>
                   </form>
                 </>

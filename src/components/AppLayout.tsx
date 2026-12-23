@@ -50,7 +50,6 @@ export function AppLayout(props: AppController) {
     setPriorityFilters,
     pageSize,
     setPageSize,
-    setCurrentPage,
     selectedRooms,
     calendarYear,
     calendarMonth,
@@ -364,10 +363,6 @@ export function AppLayout(props: AppController) {
       <FineFiltersModal
         open={showFineFiltersModal}
         onClose={() => setShowFineFiltersModal(false)}
-        onApply={() => {
-          setShowFineFiltersModal(false);
-          void props.fetchTournaments();
-        }}
         minBuyin={minBuyin}
         maxBuyin={maxBuyin}
         minEv={minEv}
@@ -380,7 +375,6 @@ export function AppLayout(props: AppController) {
         setPriorityFilters={setPriorityFilters}
         pageSize={pageSize}
         setPageSize={setPageSize}
-        setCurrentPage={setCurrentPage}
       />
     </div>
   );

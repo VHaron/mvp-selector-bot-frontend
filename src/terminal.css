@@ -1396,3 +1396,9 @@ dialog.terminal-sheet {
   background: var(--fill);
   border-color: var(--accent);
 }
+
+@keyframes schedule-spin { to { transform: rotate(360deg); } }
+.studio .search-spinner { animation: schedule-spin .8s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .studio .search-spinner { animation: none; }
+}

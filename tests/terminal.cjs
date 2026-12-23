@@ -118,8 +118,12 @@ const type = async (input, text) => {
   assert(!get('[aria-label="Компактные строки"]'));
   assert.equal(get(".studio").dataset.density, "compact");
   await type(get("input[type=search]"), "Evening");
+  assert.equal(all("[data-row]").length,16);
+  await click("Найти");
   assert.equal(all("[data-row]").length, 1);
   await click("Сбросить");
+  assert.equal(all("[data-row]").length,1);
+  await click("Найти");
   await click("Сетка");
   assert.equal(all("[data-row]").length, 6);
   await click("Дневник");

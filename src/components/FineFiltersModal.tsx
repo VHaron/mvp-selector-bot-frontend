@@ -13,7 +13,6 @@ type PriorityFilters = { p1: boolean; p2: boolean; p3: boolean };
 
 type Props = {
   open: boolean;
-  onApply: () => void;
   onClose: () => void;
   minBuyin: number;
   maxBuyin: number;
@@ -27,7 +26,6 @@ type Props = {
   setPriorityFilters: Dispatch<SetStateAction<PriorityFilters>>;
   pageSize: number;
   setPageSize: (value: number) => void;
-  setCurrentPage: (value: number) => void;
 };
 
 export function FineFiltersModal(props: Props) {
@@ -46,7 +44,6 @@ export function FineFiltersModal(props: Props) {
     setPriorityFilters,
     pageSize,
     setPageSize,
-    setCurrentPage,
   } = props;
 
   const structures: { key: keyof StructFilters; label: string }[] = [
@@ -132,15 +129,8 @@ export function FineFiltersModal(props: Props) {
           </button>
         ))}
       </div>
-      <button
-        className="apply"
-        onClick={() => {
-          setCurrentPage(1);
-          props.onApply();
-        }}
-      >
-        Применить
-      </button>
+      <small>Чтобы обновить расписание, нажмите «Найти» после закрытия фильтров.</small>
+      <button className="apply" onClick={props.onClose}>Готово</button>
     </Sheet>
   );
 }
