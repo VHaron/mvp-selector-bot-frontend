@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/staging/:path*",
+      "destination": "https://terminal-api-staging.up.railway.app/:path*"
+    },
+    {
+      "source": "/rates/eur-usd",
+      "destination": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml"
+    }
+  ]
+}

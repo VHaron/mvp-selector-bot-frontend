@@ -61,7 +61,12 @@ const responses = {
   mfa: { status: "success", site: "globusgo" },
 };
 const calls = [];
-w.fetch = async (url) => {
+w.fetch = async (url, options) => {
+  if(url==="/rates/eur-usd") return {ok:true,text:async()=>'<Cube time="2026-01-02"><Cube currency="USD" rate="1.123"/></Cube>'};
+  if(url.endsWith("/save_terminal")){
+    const {key,value}=JSON.parse(options.body);
+    responses.get_settings={status:"success",terminal:{[key]:value}};
+  }
   const key = url.split("/").pop();
   calls.push(key);
   return {
@@ -82,6 +87,20 @@ w.fetch = async (url) => {
   await click("Подтвердить");
   assert.deepEqual(calls.slice(0, 3), ["login", "select_site", "mfa"]);
   assert(get(".studio"));
+  await click("Лимиты · 0");
+  await click("Получить курс ЕЦБ");
+  assert(!calls.includes("save_terminal"));
+  await click("Применить курс ЕЦБ за 2026-01-02 · 1.123 $");
+  assert.equal(responses.get_settings.terminal["mvp.limits"].rate,"1.123");
+  assert.equal(w.localStorage.getItem("mvp.limits"),null);
+  get('button[title="Выход"]').click();
+  await tick();
+  responses.login={status:"success",session_token:"second",site:"globusgo"};
+  await type(get("input[autocomplete=username]"), "demo");
+  await type(get("input[type=password]"), "mock");
+  await click("Войти");
+  await click("Лимиты · 1");
+  assert(all(".fieldgrid input").some(input=>input.value==="1.123"));
   console.log("AUTH MOCK PASS");
   w.close();
 })().catch((e) => {

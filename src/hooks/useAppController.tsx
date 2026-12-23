@@ -1,3 +1,4 @@
+import {readTerminal, restoreTerminal} from "../services/terminalStore";
 import {getRoomCurrency} from '../utils'
 import {measure} from '../planning'
 import {demo,sample} from '../services/preview'
@@ -113,7 +114,7 @@ export function useAppController() {
 
   const [balances, setBalances] = useState<Record<string, number>>({});
   const [modalBalances, setModalBalances] = useState<Record<string, string>>({});
-  const limitsNow=()=>JSON.parse(localStorage.getItem('mvp.limits')||'{}')
+  const limitsNow=()=>JSON.parse(readTerminal('mvp.limits')||'{}')
  const convert=(room:string,n:number)=>n*(getRoomCurrency(room)==='€'?Number(limitsNow().rate)||1:1)
  const totalBankroll=Object.entries(balances).reduce((sum,[room,val])=>sum+convert(room,val||0),0)
 
@@ -172,7 +173,9 @@ export function useAppController() {
 
       if (responses.some(response => response.status_code === 401)) { logout(); return; }
 
+      if (responses.some(r=>r.status!=='success')) throw Error('Не удалось загрузить профиль. Войдите повторно.');
       const [setRes, notRes, histRes, gridRes, balRes] = responses;
+      restoreTerminal(token,setRes.terminal || {});
       if (setRes.status === 'success') {
         if (Array.isArray(setRes.selected_rooms)) setSelectedRooms(setRes.selected_rooms);
         if (setRes.active_formats) setActiveFormats(setRes.active_formats);
@@ -182,11 +185,12 @@ export function useAppController() {
       if (histRes.status === 'success' && Array.isArray(histRes.history)) setSessionsHistory([...histRes.history].reverse());
       if (gridRes.status === 'success' && Array.isArray(gridRes.grid)) setGrid(gridRes.grid);
       if (balRes.status === 'success' && balRes.balances) setBalances(balRes.balances);
+      setIsSettingsLoaded(true);
     } catch (error) {
+      logout();
       console.error('Не удалось загрузить данные пользователя:', error);
       setAuthError(error instanceof Error ? error.message : 'Не удалось загрузить данные пользователя');
-    } finally {
-      setIsSettingsLoaded(true);
+
     }
   };
 
@@ -264,6 +268,10 @@ export function useAppController() {
 
   const logout = () => {
     if(demo){location.reload();return}
+    const oldToken=localStorage.getItem('mvp_token');
+    if(oldToken) void apiCall('logout',{session_token:oldToken}).catch(()=>{});
+    restoreTerminal('');
+    setSavedGrids({});
     localStorage.removeItem('mvp_token'); localStorage.removeItem('mvp_site'); setSessionToken(null);
     setIsSettingsLoaded(false); setTournaments([]); setGrid([]); setNotes({});
     setSessionsHistory([]); setBalances({}); setSelectedRooms(Object.keys(ROOMS));

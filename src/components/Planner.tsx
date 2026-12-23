@@ -1,3 +1,4 @@
+import {readTerminal, writeTerminal} from "../services/terminalStore";
 import { Sheet } from "./Sheet";
 import { useState } from "react";
 import type { Tournament as T } from "../types";
@@ -17,12 +18,12 @@ import { cleanTournamentName } from "../utils";
 type C = ReturnType<typeof useAppController>;
 export function useLocal<A>(key: string, initial: A): [A, (v: A) => void] {
   const [value, set] = useState<A>(
-    () => JSON.parse(localStorage.getItem(key) || "null") ?? initial,
+    () => JSON.parse(readTerminal(key) || "null") ?? initial,
   );
   return [
     value,
     (v) => {
-      localStorage.setItem(key, JSON.stringify(v));
+      writeTerminal(key, JSON.stringify(v));
       set(v);
     },
   ];
@@ -79,6 +80,20 @@ export function Metrics({
   );
 }
 export function usePlanner(c: C) {
+  const [quote, setQuote] = useState({label:"Получить курс ЕЦБ",rate:""});
+  async function getRate(){
+    setQuote({label:"Загрузка…",rate:""});
+    try {
+      const res=await fetch("/rates/eur-usd");
+      if(!res.ok) throw Error();
+      const xml=new DOMParser().parseFromString(await res.text(),"application/xml");
+      const usd=xml.querySelector('Cube[currency="USD"]');
+      const rate=usd?.getAttribute("rate");
+      const date=usd?.parentElement?.getAttribute("time");
+      if(!date || !rate || !(Number(rate)>0) || !Number.isFinite(Number(rate))) throw Error();
+      setQuote({label:"Применить курс ЕЦБ за "+date+" · "+rate+" $",rate});
+    }catch{setQuote({label:"Курс недоступен · Повторить",rate:""})}
+  }
   const [limits, save] = useLocal<Limits>("mvp.limits", {});
   const [profiles, store] = useLocal<Record<string, Limits>>(
     "mvp.profiles",
@@ -197,8 +212,13 @@ export function usePlanner(c: C) {
         <>
           <small>
             Пусто — без ограничения. Время местное. Стоимость включает резерв
-            при проверке бюджета. Курс задаётся вручную.
+            при проверке бюджета. Введите курс вручную или загрузите его из ЕЦБ.
           </small>
+          <button type="button" disabled={quote.label==="Загрузка…"} onClick={()=>{
+            if(!quote.rate) return void getRate();
+            save({...limits,rate:quote.rate});
+            setQuote({label:"Получить курс ЕЦБ",rate:""});
+          }}>{quote.label}</button>
           <div className="fieldgrid">
             {(Object.keys(fields) as (keyof Limits)[]).map((k) => {
               const date = ["from", "until", "finish"].includes(k);

@@ -1,3 +1,4 @@
+import {readTerminal} from "../services/terminalStore";
 import { Sheet } from "./Sheet";
 import { Metrics } from "./Planner";
 import { useConfirmation } from "./Sheet";
@@ -98,7 +99,7 @@ export function AppLayout(props: AppController) {
   } = props;
 
   const { ask, prompt } = useConfirmation();
-  const limits = JSON.parse(localStorage.getItem("mvp.limits") || "{}");
+  const limits = JSON.parse(readTerminal("mvp.limits") || "{}");
   const base = measure(grid, limits);
   const after = Object.entries(modalBalances).reduce(
     (total, [room, val]) =>
@@ -137,6 +138,7 @@ export function AppLayout(props: AppController) {
     );
   }
 
+  if (!props.isSettingsLoaded) return <div role="status">Загружаем профиль…</div>;
   return (
     <div className="terminal-root">
       <Terminal c={props} />

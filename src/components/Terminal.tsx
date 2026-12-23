@@ -1,3 +1,4 @@
+import {readTerminal, writeTerminal, useSaving, flush} from "../services/terminalStore";
 import { Sheet } from "./Sheet";
 import { usePlanner } from "./Planner";
 import { Live, records, resultKey, numbers } from "./Live";
@@ -47,10 +48,11 @@ const tabs = [
 ] as const;
 
 export function Terminal({ c }: { c: Controller }) {
+  const saving = useSaving();
   const [expanded, expand] = useState(false);
   const [only, show] = useState(false);
   const [dense, compact] = useState(
-    localStorage.getItem("density") === "compact",
+    readTerminal("density") === "compact",
   );
   const [group, groupBy] = useState("");
   const [confirm, ask] = useState(false);
@@ -59,7 +61,7 @@ export function Terminal({ c }: { c: Controller }) {
   const totalBuyin = plan.base.cost;
   const history = records(c.sessionsHistory);
   const live = activeTab === "live";
-  const running = !!JSON.parse(localStorage.getItem("terminal-live") || "null");
+  const running = !!JSON.parse(readTerminal("terminal-live") || "null");
   const viewing = activeTab === "grid";
   const sorted = [...grid].sort((a, b) => start(a) - start(b));
   const ids = new Set(grid.map(getUniqueId));
@@ -121,9 +123,11 @@ export function Terminal({ c }: { c: Controller }) {
           ))}
         </div>
         <small className="account">
-          {demo ? "Демо · локально" : c.authenticatedSite}
+          {demo ? "Демо · локально" : "Тест · "+c.authenticatedSite}
+          {saving==="saving" && <small>Сохранение…</small>}
+          {saving==="failed" && <button onClick={()=>void flush()}>Не сохранено · Повторить</button>}
           {!demo && (
-            <button title="Выход" onClick={c.logout}>
+            <button disabled={saving==="saving"} title="Выход" onClick={c.logout}>
               <LogOut size={16} />
             </button>
           )}
@@ -450,7 +454,7 @@ export function Terminal({ c }: { c: Controller }) {
                           aria-pressed={dense}
                           onClick={() => {
                             compact(!dense);
-                            localStorage.setItem(
+                            writeTerminal(
                               "density",
                               dense ? "normal" : "compact",
                             );

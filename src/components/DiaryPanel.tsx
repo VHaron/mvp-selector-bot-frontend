@@ -1,3 +1,4 @@
+import {readTerminal} from "../services/terminalStore";
 import { useState } from "react";
 import { records, numbers } from "./Live";
 import { usd } from "../planning";
@@ -49,7 +50,7 @@ export function DiaryPanel(props: Props) {
   const [date, set] = useState("");
   const [query, search] = useState("");
   const rate =
-    Number(JSON.parse(localStorage.getItem("mvp.limits") || "{}").rate) || 1;
+    Number(JSON.parse(readTerminal("mvp.limits") || "{}").rate) || 1;
   const balance = Object.entries(balances).reduce(
     (s, [room, v]) => s + v * (getRoomCurrency(room) === "€" ? rate : 1),
     0,
