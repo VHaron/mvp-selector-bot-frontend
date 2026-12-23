@@ -1376,3 +1376,22 @@ dialog.terminal-sheet {
   .studio .schedule-range > * {flex-basis:100%}
   .studio .range-shortcuts button {flex:auto; justify-content:center}
 }
+
+.studio .tools .quick-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.studio .tools .quick-actions button {
+  margin: 0;
+  justify-content: center;
+  gap: 1px;
+  min-width: 34px;
+  min-height: 34px;
+  padding: 5px;
+}
+.studio .quick-actions button:is(:hover, [aria-pressed="true"]) {
+  color: var(--accent);
+  background: var(--fill);
+  border-color: var(--accent);
+}

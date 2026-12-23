@@ -112,8 +112,12 @@ const type = async (input, text) => {
   assert(dates.every(input => !input.value));
   assert(get('.schedule-range button[type=submit]').textContent.includes("Найти"));
   console.log("DATES PASS");
-  await click("Параметры");
-  await click("Компактные строки");
+  assert(!w.document.body.textContent.includes("Параметры"));
+  assert.equal(all(".quick-actions button[title]").length,3);
+  const density = get('.quick-actions [aria-label="Компактные строки"]');
+  density.click();
+  await tick();
+  assert.equal(density.getAttribute("aria-pressed"), "true");
   assert.equal(get(".studio").dataset.density, "compact");
   await type(get("input[type=search]"), "Evening");
   assert.equal(all("[data-row]").length, 1);

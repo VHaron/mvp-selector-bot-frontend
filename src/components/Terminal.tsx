@@ -15,6 +15,8 @@ import {
   LogOut,
   ChevronDown,
   Flame,
+  Star,
+  ListCollapse,
   Save,
   FolderOpen,
 } from "lucide-react";
@@ -77,7 +79,6 @@ const tabs = [
 
 export function Terminal({ c }: { c: Controller }) {
   const saving = useSaving();
-  const [expanded, expand] = useState(false);
   const [only, show] = useState(false);
   const [dense, compact] = useState(
     readTerminal("density") === "compact",
@@ -433,13 +434,24 @@ export function Terminal({ c }: { c: Controller }) {
                     >
                       <SlidersHorizontal size={16} />
                     </button>
-                    <button
-                      aria-expanded={expanded}
-                      onClick={() => expand(!expanded)}
-                    >
-                      Параметры
-                      <ChevronDown size={13} />
-                    </button>
+                    <div className="quick-actions" role="group" aria-label="Действия с расписанием">
+                      <button aria-label="Добавить турниры первого приоритета"
+                        title="Добавить турниры первого приоритета" onClick={() => plan.bulk("top")}>
+                        <Star size={16} /><Plus size={10} />
+                      </button>
+                      <button aria-label="Добавить турниры с оверлеем"
+                        title="Добавить турниры с оверлеем" onClick={() => plan.bulk("overlay")}>
+                        <Flame size={16} /><Plus size={10} />
+                      </button>
+                      <button aria-label="Компактные строки" aria-pressed={dense}
+                        title={dense ? "Вернуть обычные строки" : "Компактные строки"}
+                        onClick={() => {
+                          compact(!dense);
+                          writeTerminal("density", dense ? "normal" : "compact");
+                        }}>
+                        <ListCollapse size={17} />
+                      </button>
+                    </div>
                     <button aria-pressed={only} onClick={() => show(!only)}>
                       В сетке · {grid.length}
                     </button>
@@ -469,30 +481,6 @@ export function Terminal({ c }: { c: Controller }) {
                       <Search size={15} /> {c.loading ? "Поиск…" : "Найти"}
                     </button>
                   </form>
-                  {expanded && (
-                    <div className="options">
-                      <div>
-                        <button onClick={() => plan.bulk("top")}>
-                          + Первый приоритет
-                        </button>
-                        <button onClick={() => plan.bulk("overlay")}>
-                          + Оверлеи
-                        </button>
-                        <button
-                          aria-pressed={dense}
-                          onClick={() => {
-                            compact(!dense);
-                            writeTerminal(
-                              "density",
-                              dense ? "normal" : "compact",
-                            );
-                          }}
-                        >
-                          Компактные строки
-                        </button>
-                      </div>
-                    </div>
-                  )}
                 </>
               )}
               {c.authError && <p role="alert">{c.authError}</p>}
