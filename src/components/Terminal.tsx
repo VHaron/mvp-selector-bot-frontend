@@ -1,3 +1,4 @@
+import { Sheet } from "./Sheet";
 import { usePlanner } from "./Planner";
 import { Live, records, resultKey, numbers } from "./Live";
 import { clock, measure } from "../planning";
@@ -204,27 +205,43 @@ export function Terminal({ c }: { c: Controller }) {
                   Загрузить
                 </button>
               </div>
-              {c.isSavedGridsOpen && (
-                <div className="saved">
-                  <button onClick={() => c.setIsSavedGridsOpen(false)}>
-                    Закрыть список <X size={14} />
-                  </button>
-                  {Object.entries(c.savedGrids).map(([name, items]) => (
-                    <button
-                      key={name}
-                      onClick={() => {
-                        const errors = measure(items, plan.limits).errors;
-                        if (errors.length) plan.tell(errors.join(" · "));
-                        else c.selectSavedGrid(name);
-                      }}
-                    >
-                      {name} · {items.length}
+              {c.isSavedGridsOpen && !c.isReplaceGridConfirmOpen && (
+                <Sheet
+                  title="Сохранённые сетки"
+                  close={() => c.setIsSavedGridsOpen(false)}
+                >
+                  <div className="saved">
+                    {Object.entries(c.savedGrids).map(([name, items]) => {
+                      const stats = measure(items, plan.limits);
+                      return (
+                        <button
+                          key={name}
+                          disabled={!!stats.errors.length}
+                          onClick={() => c.selectSavedGrid(name)}
+                        >
+                          {name}
+                          <small>
+                            {items.length} турн. · {money(stats.cost)} · EV{" "}
+                            {money(stats.ev)} · Пик {stats.peak}
+                          </small>
+                          {stats.errors.length > 0 && (
+                            <small className="warn">
+                              {stats.errors.join(" · ")}
+                            </small>
+                          )}
+                        </button>
+                      );
+                    })}
+                    {!Object.keys(c.savedGrids).length && (
+                      <p>Сохраните первую сетку из расписания.</p>
+                    )}
+                  </div>
+                  <footer>
+                    <button onClick={() => c.setIsSavedGridsOpen(false)}>
+                      Закрыть список
                     </button>
-                  ))}
-                  {!Object.keys(c.savedGrids).length && (
-                    <small>Нет сохранённых сеток</small>
-                  )}
-                </div>
+                  </footer>
+                </Sheet>
               )}
               {grid.length > 0 && (
                 <>
@@ -560,7 +577,7 @@ export function Terminal({ c }: { c: Controller }) {
                         </button>
                         <button
                           className="note"
-                          title="Заметка"
+                          title="Турнир, заметка и предпросмотр"
                           aria-label={"Заметка · " + t.name}
                           onClick={() => c.setActiveStats(t)}
                         >
@@ -620,4 +637,3 @@ export function Terminal({ c }: { c: Controller }) {
     </div>
   );
 }
-

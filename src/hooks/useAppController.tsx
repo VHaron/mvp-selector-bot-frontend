@@ -433,7 +433,7 @@ export function useAppController() {
   };
 
   const clearHistory = async () => {
-    if (confirm('Точно удалить всю историю?')) {
+    {
       setSessionsHistory([]);
       await apiCall('clear_sessions_history', { session_token: sessionToken });
     }

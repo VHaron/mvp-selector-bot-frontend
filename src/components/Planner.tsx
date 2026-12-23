@@ -1,3 +1,4 @@
+import { Sheet } from "./Sheet";
 import { useState } from "react";
 import type { Tournament as T } from "../types";
 import type { useAppController } from "../hooks/useAppController";
@@ -142,19 +143,25 @@ export function usePlanner(c: C) {
         )
       : [];
   const controls = (
-      <div className="plan-controls">
-        <button className="limits-trigger" onClick={() => {peek(null);open("limits")}}>
-          Лимиты · {Object.values(limits).filter(Boolean).length}
-        </button>
-        <button
-          onClick={() => {
-            open("compare");
-            void c.loadNamedGrids().then(() => c.setIsSavedGridsOpen(false));
-          }}
-        >
-          Сравнить
-        </button>
-      </div>
+    <div className="plan-controls">
+      <button
+        className="limits-trigger"
+        onClick={() => {
+          peek(null);
+          open("limits");
+        }}
+      >
+        Лимиты · {Object.values(limits).filter(Boolean).length}
+      </button>
+      <button
+        onClick={() => {
+          open("compare");
+          void c.loadNamedGrids().then(() => c.setIsSavedGridsOpen(false));
+        }}
+      >
+        Сравнить
+      </button>
+    </div>
   );
   const head = (
     <>
@@ -181,147 +188,134 @@ export function usePlanner(c: C) {
     </>
   );
   const dialog = panel && (
-    <div
-      className="veil"
-      onMouseDown={(e) => {
-        if (e.target === e.currentTarget) open("");
-      }}
-      onKeyDown={(e) => {
-        if (e.key === "Escape") open("");
-      }}
+    <Sheet
+      wide
+      close={() => open("")}
+      title={panel === "limits" ? "Ограничения сетки" : "Сравнение и замены"}
     >
-      <div role="dialog" aria-modal="true" className="panel">
-        <h2>
-          {panel === "limits" ? "Ограничения сетки" : "Сравнение и замены"}
-          <button autoFocus onClick={() => open("")}>
-            Закрыть ×
-          </button>
-        </h2>
-        {panel === "limits" ? (
-          <>
-            <small>
-              Пусто — без ограничения. Время местное. Стоимость включает резерв
-              при проверке бюджета. Курс задаётся вручную.
-            </small>
-            <div className="fieldgrid">
-              {(Object.keys(fields) as (keyof Limits)[]).map((k) => {
-                const date = ["from", "until", "finish"].includes(k);
-                return (
-                  <label key={k}>
-                    {fields[k]}
-                    <input
-                      type={date ? "datetime-local" : "number"}
-                      placeholder="—"
-                      min={k === "ev" ? undefined : 0}
-                      step="any"
-                      value={limits[k] || ""}
-                      onChange={(e) => {
-                        const v = e.target.value;
-                        if (
-                          v &&
-                          !date &&
-                          ((k !== "ev" && +v < 0) ||
-                            (k === "rate" && +v <= 0) ||
-                            (k === "turbo" && +v > 100))
-                        )
-                          return;
-                        save({ ...limits, [k]: v });
-                        tell("");
-                      }}
-                    />
-                  </label>
-                );
-              })}
-            </div>
-            <p className="warn">{base.errors.join(" · ")}</p>
-            <div className="actions">
-              <input
-                placeholder="Название профиля"
-                value={name}
-                onChange={(e) => rename(e.target.value)}
-              />
+      {panel === "limits" ? (
+        <>
+          <small>
+            Пусто — без ограничения. Время местное. Стоимость включает резерв
+            при проверке бюджета. Курс задаётся вручную.
+          </small>
+          <div className="fieldgrid">
+            {(Object.keys(fields) as (keyof Limits)[]).map((k) => {
+              const date = ["from", "until", "finish"].includes(k);
+              return (
+                <label key={k}>
+                  {fields[k]}
+                  <input
+                    type={date ? "datetime-local" : "number"}
+                    placeholder="—"
+                    min={k === "ev" ? undefined : 0}
+                    step="any"
+                    value={limits[k] || ""}
+                    onChange={(e) => {
+                      const v = e.target.value;
+                      if (
+                        v &&
+                        !date &&
+                        ((k !== "ev" && +v < 0) ||
+                          (k === "rate" && +v <= 0) ||
+                          (k === "turbo" && +v > 100))
+                      )
+                        return;
+                      save({ ...limits, [k]: v });
+                      tell("");
+                    }}
+                  />
+                </label>
+              );
+            })}
+          </div>
+          <p className="warn">{base.errors.join(" · ")}</p>
+          <div className="actions">
+            <input
+              placeholder="Название профиля"
+              value={name}
+              onChange={(e) => rename(e.target.value)}
+            />
+            <button
+              disabled={!name.trim()}
+              onClick={() => store({ ...profiles, [name.trim()]: limits })}
+            >
+              Сохранить профиль
+            </button>
+            <button
+              onClick={() => {
+                save({ rate: limits.rate });
+                tell("");
+              }}
+            >
+              Снять лимиты
+            </button>
+          </div>
+          <div className="actions">
+            {Object.keys(profiles).map((k) => (
               <button
-                disabled={!name.trim()}
-                onClick={() => store({ ...profiles, [name.trim()]: limits })}
-              >
-                Сохранить профиль
-              </button>
-              <button
+                key={k}
                 onClick={() => {
-                  save({ rate: limits.rate });
-                  tell("");
+                  save(profiles[k]);
+                  rename(k);
                 }}
               >
-                Снять лимиты
+                {k}
               </button>
-            </div>
-            <div className="actions">
-              {Object.keys(profiles).map((k) => (
-                <button
-                  key={k}
-                  onClick={() => {
-                    save(profiles[k]);
-                    rename(k);
-                  }}
-                >
-                  {k}
-                </button>
-              ))}
-            </div>
-            <small>
-              Изменения действуют сразу. Уже выбранные турниры сохраняются.
-            </small>
-          </>
-        ) : (
-          <>
-            <select
-              aria-label="Вторая сетка"
-              value={chosen}
-              onChange={(e) => choose(e.target.value)}
-            >
-              <option value="">Выберите сохранённую сетку</option>
-              {Object.keys(c.savedGrids).map((k) => (
-                <option key={k}>{k}</option>
-              ))}
-            </select>
-            {other ? (
-              <>
-                <Metrics a={base} b={measure(other, limits)} title={chosen} />
-                <p className="warn">
-                  {measure(other, limits).errors.join(" · ")}
-                </p>
-              </>
-            ) : (
-              <p>
-                Сохраните одну сетку, измените текущую и выберите сохранённый
-                вариант.
-              </p>
-            )}
-            <h3>Замены из текущей выборки</h3>
-            {!changes.length && (
-              <small>
-                Нет одиночной замены, которая соблюдает лимиты и улучшает EV или
-                пик. Попробуйте расширить выборку.
-              </small>
-            )}
-            {changes.map((x) => (
-              <div className="swap" key={x.out.id + x.out.name}>
-                <div>
-                  {clock(start(x.out))} {x.out.name} → {clock(start(x.add))}{" "}
-                  {x.add.name}
-                </div>
-                <small>
-                  EV {usd(base.ev)} → {usd(x.stats.ev)} · пик {base.peak} →{" "}
-                  {x.stats.peak} · финиш {clock(x.stats.last)}
-                </small>
-                <button onClick={() => replace(x.next)}>Заменить</button>
-              </div>
             ))}
-          </>
-        )}
-      </div>
-    </div>
+          </div>
+          <small>
+            Изменения действуют сразу. Уже выбранные турниры сохраняются.
+          </small>
+        </>
+      ) : (
+        <>
+          <select
+            aria-label="Вторая сетка"
+            value={chosen}
+            onChange={(e) => choose(e.target.value)}
+          >
+            <option value="">Выберите сохранённую сетку</option>
+            {Object.keys(c.savedGrids).map((k) => (
+              <option key={k}>{k}</option>
+            ))}
+          </select>
+          {other ? (
+            <>
+              <Metrics a={base} b={measure(other, limits)} title={chosen} />
+              <p className="warn">
+                {measure(other, limits).errors.join(" · ")}
+              </p>
+            </>
+          ) : (
+            <p>
+              Сохраните одну сетку, измените текущую и выберите сохранённый
+              вариант.
+            </p>
+          )}
+          <h3>Замены из текущей выборки</h3>
+          {!changes.length && (
+            <small>
+              Нет одиночной замены, которая соблюдает лимиты и улучшает EV или
+              пик. Попробуйте расширить выборку.
+            </small>
+          )}
+          {changes.map((x) => (
+            <div className="swap" key={x.out.id + x.out.name}>
+              <div>
+                {clock(start(x.out))} {x.out.name} → {clock(start(x.add))}{" "}
+                {x.add.name}
+              </div>
+              <small>
+                EV {usd(base.ev)} → {usd(x.stats.ev)} · пик {base.peak} →{" "}
+                {x.stats.peak} · финиш {clock(x.stats.last)}
+              </small>
+              <button onClick={() => replace(x.next)}>Заменить</button>
+            </div>
+          ))}
+        </>
+      )}
+    </Sheet>
   );
   return { base, controls, head, dialog, limits, toggle, bulk, peek, tell };
 }
-

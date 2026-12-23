@@ -1,3 +1,4 @@
+import { useConfirmation } from "./Sheet";
 import { useEffect, useState } from "react";
 import type { Tournament, SessionData } from "../types";
 import type { useAppController } from "../hooks/useAppController";
@@ -54,6 +55,7 @@ export function Live({
   done: () => void;
 }) {
   const [run, set] = useLocal<Run | null>("terminal-live", null);
+  const { ask, prompt } = useConfirmation();
   const [now, tick] = useState(Date.now());
   const [busy, wait] = useState(false);
   const [error, report] = useState("");
@@ -108,11 +110,7 @@ export function Live({
       entries: entries.map((r) => (r === e ? { ...r, ...values } : r)),
     });
   async function finish(session: Run) {
-    if (
-      busy ||
-      !confirm("Записать результаты в дневник и обновить балансы румов?")
-    )
-      return;
+    if (busy) return;
     wait(true);
     try {
       const balances = { ...c.balances };
@@ -171,6 +169,7 @@ export function Live({
   }
   return (
     <div className="liveboard">
+      {prompt}
       <h2>
         В игре {playing}
         {run.limits.tables ? " / " + run.limits.tables : ""} · {usd(cost)}{" "}
@@ -240,14 +239,20 @@ export function Live({
                   <button
                     title="Отменить регистрацию"
                     onClick={() => {
-                      if (confirm("Сбросить отметки турнира?"))
-                        update(e, {
-                          entered: 0,
-                          re: 0,
-                          status: "План",
-                          prize: "",
-                          finished: 0,
-                        });
+                      ask(
+                        "Сбросить отметки?",
+                        e.t.name +
+                          " · Реэнтри и призовые этого турнира будут сброшены.",
+                        "Сбросить отметки",
+                        () =>
+                          update(e, {
+                            entered: 0,
+                            re: 0,
+                            status: "План",
+                            prize: "",
+                            finished: 0,
+                          }),
+                      );
                     }}
                   >
                     ×
@@ -278,7 +283,12 @@ export function Live({
       <div className="actions">
         <button
           onClick={() => {
-            if (confirm("Закрыть Live без записи результатов?")) set(null);
+            ask(
+              "Отменить сессию?",
+              "Текущие результаты Live не попадут в дневник.",
+              "Завершить без записи",
+              () => set(null),
+            );
           }}
         >
           Отменить сессию
@@ -293,7 +303,18 @@ export function Live({
             !rows.length ||
             rows.some((e) => Number(e.prize) < 0)
           }
-          onClick={() => finish(run)}
+          onClick={() =>
+            ask(
+              "Записать результаты?",
+              "Турниров · " +
+                rows.length +
+                " · Бай-ины " +
+                usd(cost) +
+                ". Остатки румов обновятся.",
+              "Подтвердить запись",
+              () => finish(run),
+            )
+          }
         >
           Записать в дневник
         </button>

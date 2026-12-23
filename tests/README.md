@@ -1,1 +1,2 @@
 Run npm install --no-save jsdom@26 in a test checkout, then npm run build, node tests/planning.test.cjs and node tests/terminal.cjs. Leave VITE_TERMINAL_API unset to run against local demo data.
+For the mock login test, build with VITE_TERMINAL_API=https://test.invalid and vite build --outDir node_modules/.tmp/auth-view, then run node tests/auth-view.cjs. The test replaces fetch with canned responses.

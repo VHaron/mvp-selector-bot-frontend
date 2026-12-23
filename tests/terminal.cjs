@@ -66,12 +66,22 @@ const type = async (input, text) => {
   await click("Закрыть");
   await click("Загрузить");
   assert(get(".saved").textContent.includes("Test"));
+  get(".saved button").click();
+  await tick();
+  assert(get("dialog[role=alertdialog]"));
+  await click("Отмена");
   await click("Закрыть список");
+  await click("Завершить");
+  assert.equal(all(".room-funds input").length, 13);
+  await type(get(".room-funds input"), "42");
+  assert(get(".figures").textContent.includes("$42.00"));
+  await click("Отмена");
+  console.log("DIALOG PASS");
   get(".note").click();
   await tick();
   await type(get('input[placeholder*="Заметка"]'), "note");
   get('input[placeholder*="Заметка"]')
-    .closest(".relative")
+    .closest("dialog")
     .querySelector("button")
     .click();
   await tick();
@@ -105,7 +115,7 @@ const type = async (input, text) => {
   await type(all(".panel input")[3], "6");
   await type(get('input[placeholder="Название профиля"]'), "six");
   await click("Сохранить профиль");
-  await click("Закрыть ×");
+  await press("dialog .sheet-close");
   await press("[data-selected=false]");
   assert.equal(all(".slip button").length, 6);
   assert(get(".warn"));
@@ -152,6 +162,7 @@ const type = async (input, text) => {
   while (all("button").some((b) => b.textContent === "Пропустить"))
     await click("Пропустить");
   await click("Записать в дневник");
+  await click("Подтвердить запись");
   assert(get(".ledger"));
   assert(get(".ledger .metrics tbody tr"));
   const db = JSON.parse(w.localStorage.getItem("terminal-v1"));
@@ -172,4 +183,3 @@ const type = async (input, text) => {
   console.log(e.stack.slice(0, 350));
   process.exit(1);
 });
-
