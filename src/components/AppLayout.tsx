@@ -1,3 +1,4 @@
+import {measure} from '../planning'
 import {Terminal} from './Terminal'
 import {NotebookPen,Wallet,X} from 'lucide-react'
 import type { useAppController } from '../hooks/useAppController';
@@ -12,7 +13,7 @@ import { SavedGridModals } from './SavedGridModals';
 type AppController = ReturnType<typeof useAppController>;
 
 export function AppLayout(props: AppController) {
-  const { setAuthStep, setSiteSelectionId, setSiteCandidates, setAuthError, minBuyin, maxBuyin, minEv, setMinBuyin, setMaxBuyin, setMinEv, authStep, activeTab, username, setUsername, password, setPassword, otp, setOtp, siteCandidates, authLoading, authError, grid, structFilters, setStructFilters, priorityFilters, setPriorityFilters, pageSize, setPageSize, setCurrentPage, selectedRooms, calendarYear, calendarMonth, monthsNames, handlePrevMonth, handleNextMonth, getDaysInMonth, balances, modalBalances, setModalBalances, totalBankroll, updateBalance, activeStats, setActiveStats, showFineFiltersModal, setShowFineFiltersModal, notes, sessionsHistory, showSessionModal, setShowSessionModal, handleLogin, handleSiteSelect, handleMfa, getRoomStyle, getPriorityStyles, totalBuyin, getNoteKey, saveNote, finishSession, clearHistory, chartData, isSaveGridModalOpen, setIsSaveGridModalOpen, newGridName, setNewGridName, submitNamedGrid, gridDialogError, setGridDialogError, gridDialogSuccess, setGridDialogSuccess, isGridErrorOpen, setIsGridErrorOpen, isReplaceGridConfirmOpen, setIsReplaceGridConfirmOpen, pendingGridName, setPendingGridName, confirmReplaceSavedGrid } = props;
+  const { setAuthStep, setSiteSelectionId, setSiteCandidates, setAuthError, minBuyin, maxBuyin, minEv, setMinBuyin, setMaxBuyin, setMinEv, authStep, activeTab, username, setUsername, password, setPassword, otp, setOtp, siteCandidates, authLoading, authError, grid, structFilters, setStructFilters, priorityFilters, setPriorityFilters, pageSize, setPageSize, setCurrentPage, selectedRooms, calendarYear, calendarMonth, monthsNames, handlePrevMonth, handleNextMonth, getDaysInMonth, balances, modalBalances, setModalBalances, totalBankroll, updateBalance, activeStats, setActiveStats, showFineFiltersModal, setShowFineFiltersModal, notes, sessionsHistory, showSessionModal, setShowSessionModal, handleLogin, handleSiteSelect, handleMfa, getRoomStyle, getPriorityStyles, getNoteKey, saveNote, finishSession, clearHistory, chartData, isSaveGridModalOpen, setIsSaveGridModalOpen, newGridName, setNewGridName, submitNamedGrid, gridDialogError, setGridDialogError, gridDialogSuccess, setGridDialogSuccess, isGridErrorOpen, setIsGridErrorOpen, isReplaceGridConfirmOpen, setIsReplaceGridConfirmOpen, pendingGridName, setPendingGridName, confirmReplaceSavedGrid } = props;
 
 
   if (authStep === 'login' || authStep === 'mfa' || authStep === 'site_select') {
@@ -91,7 +92,7 @@ export function AppLayout(props: AppController) {
               <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400"><Wallet size={20} /></div>
               <div>
                 <h2 className="text-sm font-black text-white uppercase tracking-wider">Завершение сессии</h2>
-                <p className="text-[11px] text-slate-400">Вгружено: <b className="text-emerald-400">${totalBuyin.toFixed(1)}</b> • Турниров: <b className="text-white">{grid.length}</b></p>
+                <p className="text-[11px] text-slate-400">Вгружено: <b className="text-emerald-400">${measure(grid,JSON.parse(localStorage.getItem('mvp.limits')||'{}')).cost.toFixed(1)}</b> • Турниров: <b className="text-white">{grid.length}</b></p>
               </div>
             </div>
 
@@ -100,7 +101,7 @@ export function AppLayout(props: AppController) {
             </p>
 
             <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
-              {selectedRooms.map(roomId => {
+              {Object.keys(ROOMS).map(roomId => {
                 const roomName = ROOMS[roomId];
                 return (
                   <div key={roomId} className="bg-slate-950 border border-slate-800 rounded-xl p-2.5 flex items-center justify-between gap-2">
@@ -138,7 +139,7 @@ export function AppLayout(props: AppController) {
 
       <FineFiltersModal
         open={showFineFiltersModal}
-        onClose={() => setShowFineFiltersModal(false)}
+        onClose={() => setShowFineFiltersModal(false)} onApply={()=>{setShowFineFiltersModal(false);void props.fetchTournaments()}}
         minBuyin={minBuyin}
         maxBuyin={maxBuyin}
         minEv={minEv}

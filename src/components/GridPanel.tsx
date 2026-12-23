@@ -35,7 +35,7 @@ type Props = {
   gridListRef: (node: HTMLDivElement | null) => void;
   getRoomStyle: (roomName: string) => string;
   renderGridCard: (tournament: Tournament, overrideKey?: string) => ReactNode;
-  setActiveTab: Dispatch<SetStateAction<'search' | 'grid' | 'diary'>>;
+  setActiveTab: Dispatch<SetStateAction<'search' | 'grid' | 'diary' | 'live'>>;
 };
 
 export function GridPanel(props: Props) {

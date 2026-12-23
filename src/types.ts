@@ -6,4 +6,4 @@ export interface Tournament {
 
 export type NoteTag = 'skip' | 'must' | 'none' | string;
 export interface NoteData { tag: NoteTag; text: string; }
-export interface SessionData { id: string; date: string; total_buyin: number; total_cashes: number; profit: number; tournaments_count: number; }
+export interface SessionData { results?:import("./components/Live").Result[]; id: string; date: string; total_buyin: number; total_cashes: number; profit: number; tournaments_count: number; }

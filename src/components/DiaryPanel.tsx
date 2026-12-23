@@ -1,8 +1,15 @@
-import type { SessionData } from '../types';
-import { Wallet, Trash2 } from 'lucide-react';
-import { RoomBadge } from './RoomBadge';
+import { useState } from "react";
+import { records, numbers } from "./Live";
+import { usd } from "../planning";
+import type { SessionData } from "../types";
 
-type ChartData = { points: string; min: number; max: number; current: number; zeroY: number };
+type ChartData = {
+  points: string;
+  min: number;
+  max: number;
+  current: number;
+  zeroY: number;
+};
 type Props = {
   totalBankroll: number;
   selectedRooms: string[];
@@ -23,144 +30,213 @@ type Props = {
 };
 
 export function DiaryPanel(props: Props) {
-  const { totalBankroll, selectedRooms, rooms, getRoomStyle, getRoomCurrency, balances, updateBalance,
-    onPrevMonth, onNextMonth, monthsNames, calendarMonth, calendarYear, getDaysInMonth,
-    sessionsHistory, chartData, clearHistory } = props;
+  const {
+    rooms,
+    balances,
+    updateBalance,
+    getRoomCurrency,
+    onPrevMonth,
+    onNextMonth,
+    monthsNames,
+    calendarYear: y,
+    calendarMonth: m,
+    getDaysInMonth,
+    sessionsHistory: history,
+    chartData: chart,
+    clearHistory,
+  } = props;
+  const groups = records(history);
+  const [date, set] = useState("");
+  const [query, search] = useState("");
+  const rate =
+    Number(JSON.parse(localStorage.getItem("mvp.limits") || "{}").rate) || 1;
+  const balance = Object.entries(balances).reduce(
+    (s, [room, v]) => s + v * (getRoomCurrency(room) === "€" ? rate : 1),
+    0,
+  );
+  const count = history.reduce((s, r) => s + r.tournaments_count, 0);
+  const cost = history.reduce((s, r) => s + r.total_buyin, 0);
   return (
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div className="md:col-span-1 space-y-4">
-                <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
-                  <div className="flex justify-between items-center mb-4">
-                    <h2 className="text-slate-400 font-bold uppercase text-xs tracking-wider flex items-center gap-2"><Wallet size={16} className="text-emerald-500" /> Банкролл</h2>
-                    <div className="text-emerald-400 font-black text-xl">${totalBankroll.toFixed(1)}</div>
-                  </div>
-                  <div className="space-y-2.5">
-                    {selectedRooms.map(roomId => {
-                      const roomName = rooms[roomId];
-                      return (
-                        <div key={roomId} className="bg-slate-950 border border-slate-800 rounded-xl p-3 flex items-center justify-between gap-2">
-                          <RoomBadge roomName={roomName} getRoomStyle={getRoomStyle} />
-                          <div className="flex items-center gap-1">
-                            <span className="text-slate-500 text-xs font-black">{getRoomCurrency(roomName)}</span>
-                            <input type="number" value={balances[roomName] || ''} onChange={(e) => updateBalance(roomName, e.target.value)} placeholder="0" className="w-20 bg-transparent text-right text-white font-bold text-sm outline-none [appearance:textfield]" />
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-3">
-                  <div className="flex justify-between items-center">
-                    <h3 className="text-slate-400 font-bold uppercase text-xs tracking-wider">Календарь активности</h3>
-                    <div className="flex items-center gap-1.5">
-                      <button onClick={onPrevMonth} className="p-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg transition"><span className="text-xs font-black px-1">‹</span></button>
-                      <span className="text-[10px] text-cyan-400 font-bold min-w-[75px] text-center">{monthsNames[calendarMonth]} {calendarYear}</span>
-                      <button onClick={onNextMonth} className="p-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg transition"><span className="text-xs font-black px-1">›</span></button>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-7 gap-1.5 text-center">
-                    {['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'].map(d => <span key={d} className="text-[10px] font-bold text-slate-500 py-1">{d}</span>)}
-                    
-                    {Array.from({ length: getDaysInMonth(calendarYear, calendarMonth) }, (_, i) => {
-                      const dayNum = i + 1;
-                      const formattedDay = String(dayNum).padStart(2, '0');
-                      const formattedMonth = String(calendarMonth + 1).padStart(2, '0');
-                      const dateStr = `${formattedDay}.${formattedMonth}.${calendarYear}`;
-                      
-                      const daySessions = sessionsHistory.filter(s => s.date === dateStr);
-                      const hasPlayed = daySessions.length > 0;
-                      
-                      const dayCashes = daySessions.reduce((sum, s) => sum + s.total_cashes, 0);
-                      const dayBuyin = daySessions.reduce((sum, s) => sum + s.total_buyin, 0);
-                      const dayProfit = dayCashes - dayBuyin;
-                      const dayTournaments = daySessions.reduce((sum, s) => sum + s.tournaments_count, 0);
-
-                      let bgClass = "bg-slate-950 text-slate-600 border-slate-800/80";
-                      let dotColor = "";
-                      if (hasPlayed) {
-                        if (dayTournaments >= 1 && dayTournaments <= 10) {
-                          bgClass = "bg-rose-500/20 text-rose-400 border-rose-500/40 hover:bg-rose-500/30"; dotColor = "bg-rose-400";
-                        } else if (dayTournaments >= 11 && dayTournaments <= 20) {
-                          bgClass = "bg-amber-500/20 text-amber-400 border-amber-500/40 hover:bg-amber-500/30"; dotColor = "bg-amber-400";
-                        } else {
-                          bgClass = "bg-emerald-500/20 text-emerald-400 border-emerald-500/40 hover:bg-emerald-500/30"; dotColor = "bg-emerald-400";
-                        }
-                      }
-
-                      return (
-                        <div key={dayNum} title={hasPlayed ? `Дата: ${dateStr}\nТурниров: ${dayTournaments}\nПрофит: ${dayProfit >= 0 ? '+' : ''}$${dayProfit.toFixed(1)}` : `Дата: ${dateStr}\nНет игр`} className={`h-9 rounded-xl border flex flex-col items-center justify-center text-xs font-bold transition cursor-pointer relative group ${bgClass}`}>
-                          <span>{dayNum}</span>
-                          {hasPlayed && <span className={`w-1 h-1 rounded-full ${dotColor}`}></span>}
-                        </div>
-                      );
-                    })}
-                  </div>
-                  <div className="text-[10px] text-slate-500 text-center pt-1">💡 Наведи на день для статистики</div>
-                </div>
-              </div>
-
-              <div className="md:col-span-2 space-y-4">
-                <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
-                  <div className="flex justify-between items-center mb-4">
-                    <h2 className="text-slate-400 font-bold uppercase text-xs tracking-wider">График профита</h2>
-                    <button onClick={clearHistory} className="bg-rose-500/10 text-rose-400 p-2 rounded-xl"><Trash2 size={14} /></button>
-                  </div>
-                  <div className="relative h-48 w-full bg-slate-950/50 rounded-xl border border-slate-800/80 overflow-hidden">
-                    {sessionsHistory.length === 0 ? (
-                      <div className="absolute inset-0 flex items-center justify-center text-xs text-slate-500 font-bold">Нет сыгранных сессий</div>
-                    ) : (
-                      <svg className="absolute inset-0 w-full h-full" viewBox="-2 -2 104 104" preserveAspectRatio="none">
-                        <line x1="0" y1={chartData.zeroY} x2="100" y2={chartData.zeroY} stroke="#334155" strokeWidth="0.5" strokeDasharray="2 2" />
-                        <polyline points={chartData.points} fill="none" stroke={chartData.current >= 0 ? '#34d399' : '#fb7185'} strokeWidth="2" strokeLinejoin="round" />
-                      </svg>
-                    )}
-                  </div>
-                  <div className="mt-4 pt-3 border-t border-slate-800/50 flex justify-between items-end text-sm">
-                    <span className="text-slate-500 font-bold uppercase text-xs">Итог профита</span>
-                    <div className={`font-black text-lg ${chartData.current >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>${chartData.current.toFixed(1)}</div>
-                  </div>
-                </div>
-
-                <h3 className="font-bold text-sm text-white pt-2">История сессий по дням</h3>
-                <div className="space-y-4">
-                  {sessionsHistory.length === 0 && <div className="text-center py-10 text-slate-500 text-xs">Дневник пуст</div>}
-                  
-                  {Object.entries(
-                    sessionsHistory.reduce((acc: Record<string, SessionData[]>, h) => {
-                      if (!acc[h.date]) acc[h.date] = []; acc[h.date].push(h); return acc;
-                    }, {})
-                  ).map(([date, daySessions]) => {
-                    const dayProfit = daySessions.reduce((sum, s) => sum + s.total_cashes, 0) - daySessions.reduce((sum, s) => sum + s.total_buyin, 0);
-                    const dayTournamentsCount = daySessions.reduce((sum, s) => sum + s.tournaments_count, 0);
-
-                    return (
-                      <div key={date} className="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3 shadow-xl">
-                        <div className="flex justify-between items-center pb-2.5 border-b border-slate-800/80 text-xs">
-                          <div className="font-bold text-cyan-400 flex items-center gap-2"><span>📅 {date}</span><span className="text-[10px] text-slate-500 bg-slate-950 px-2 py-0.5 rounded border border-slate-800">{dayTournamentsCount} турн.</span></div>
-                          <div className={`font-black text-sm ${dayProfit >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>{dayProfit > 0 ? '+' : ''}${dayProfit.toFixed(1)}</div>
-                        </div>
-                        <div className="space-y-2">
-                          {daySessions.map((h, idx) => (
-                            <div key={h.id || idx} className="bg-slate-950/60 border border-slate-800/60 rounded-xl p-3 flex justify-between items-center text-xs">
-                              <div>
-                                <div className="text-[10px] text-slate-400 mb-0.5">Сессия #{daySessions.length - idx} • <span className="text-cyan-400 font-bold">{h.tournaments_count} турн.</span></div>
-                                <div className="font-bold text-slate-300">Вгружено: <span className="text-emerald-400">${h.total_buyin.toFixed(1)}</span></div>
-                              </div>
-                              <div className="text-right">
-                                <div className="text-[10px] text-slate-400 mb-0.5">Призовые: ${h.total_cashes.toFixed(1)}</div>
-                                <div className={`font-black text-xs ${h.profit >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>{h.profit > 0 ? '+' : ''}${h.profit.toFixed(1)}</div>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
+    <div className="ledger">
+      <div className="summary">
+        {[
+          ["Банкролл ≈", usd(balance)],
+          ["Турниры", count],
+          ["Профит", usd(chart.current)],
+          ["ROI", cost ? ((100 * chart.current) / cost).toFixed(1) + "%" : "—"],
+        ].map(([label, value]) => (
+          <div key={label}>
+            <small>{label}</small>
+            <b>{value}</b>
+          </div>
+        ))}
+      </div>
+      <details>
+        <summary>Остатки по румам · 1 € = {rate} $ · ручной курс</summary>
+        <div className="fieldgrid">
+          {Object.values(rooms).map((room) => (
+            <label key={room}>
+              {room} · {getRoomCurrency(room)}
+              <input
+                type="number"
+                step="0.01"
+                placeholder="0"
+                value={balances[room] ?? ""}
+                onChange={(e) => updateBalance(room, e.target.value)}
+              />
+            </label>
+          ))}
+        </div>
+      </details>
+      <div className="book">
+        <div>
+          <h2>Календарь активности</h2>
+          <div className="month">
+            <button
+              onClick={() => {
+                set("");
+                onPrevMonth();
+              }}
+            >
+              ‹
+            </button>
+            {monthsNames[m]} {y}
+            <button
+              onClick={() => {
+                set("");
+                onNextMonth();
+              }}
+            >
+              ›
+            </button>
+          </div>
+          <div className="days">
+            {"Пн Вт Ср Чт Пт Сб Вс".split(" ").map((d) => (
+              <small key={d}>{d}</small>
+            ))}
+            {Array.from({ length: getDaysInMonth(y, m) }, (_, i) => {
+              const day = new Date(y, m, i + 1),
+                key = day.toLocaleDateString("ru-RU");
+              const items = history.filter((s) => s.date === key),
+                net = items.reduce((s, r) => s + r.profit, 0);
+              return (
+                <button
+                  key={key}
+                  style={{
+                    gridColumnStart: i
+                      ? undefined
+                      : ((day.getDay() + 6) % 7) + 1,
+                  }}
+                  className={!items.length ? "" : net >= 0 ? "gain" : "loss"}
+                  title={key + " · " + items.length + " · " + usd(net)}
+                  aria-pressed={date === key}
+                  onClick={() => set(date === key ? "" : key)}
+                >
+                  {i + 1}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+        <div>
+          <h2>График профита · {usd(chart.current)}</h2>
+          {history.length ? (
+            <svg
+              viewBox="0 0 100 100"
+              preserveAspectRatio="none"
+              width="100%"
+              height="180"
+            >
+              <path
+                d={"M0 " + chart.zeroY + "h100"}
+                stroke="#63726b"
+                strokeDasharray="2"
+                vectorEffect="non-scaling-stroke"
+              />
+              <polyline
+                points={chart.points}
+                stroke="#b5ed80"
+                fill="none"
+                strokeWidth="2"
+                vectorEffect="non-scaling-stroke"
+              />
+            </svg>
+          ) : (
+            <p>После первой сессии здесь появится график.</p>
+          )}
+          <h2>
+            {date || "История сессий"}
+            {date && <button onClick={() => set("")}>Все дни</button>}
+          </h2>
+          {history
+            .filter((s) => !date || s.date === date)
+            .map((s) => (
+              <details key={s.id}>
+                <summary>
+                  {s.date} · {s.tournaments_count} турн. · {usd(s.profit)}
+                </summary>
+                <p>
+                  Бай-ины {usd(s.total_buyin)} · Призовые {usd(s.total_cashes)}
+                </p>
+                {s.results?.map((r, i) => (
+                  <p key={i}>
+                    {r.room} · {r.name} · {usd(r.cash - r.cost)}
+                  </p>
+                ))}
+              </details>
+            ))}
+        </div>
+      </div>
+      <h2>
+        Личная статистика
+        <input
+          type="search"
+          placeholder="Рум или турнир"
+          value={query}
+          onChange={(e) => search(e.target.value)}
+        />
+      </h2>
+      <p>По завершённым сессиям Live. На малой выборке ROI нестабилен.</p>
+      <div style={{ overflowX: "auto" }}>
+        <table className="metrics">
+          <thead>
+            <tr>
+              {[
+                "Рум / турнир",
+                "Игр",
+                "Реэнтри",
+                "Ср. минут",
+                "Бай-ины",
+                "Профит",
+                "ROI",
+              ].map((k) => (
+                <th key={k}>{k}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {[...groups.entries()]
+              .filter(([k]) => k.toLowerCase().includes(query.toLowerCase()))
+              .map(([k, rows]) => {
+                const r = numbers(rows);
+                return (
+                  <tr key={k}>
+                    <td>{k}</td>
+                    <td>{rows.length}</td>
+                    <td>{r.re}</td>
+                    <td>{r.minutes}</td>
+                    <td>{usd(r.cost)}</td>
+                    <td>{usd(r.profit)}</td>
+                    <td>{r.roi}</td>
+                  </tr>
+                );
+              })}
+          </tbody>
+        </table>
+      </div>
+      {history.length > 0 && (
+        <button onClick={clearHistory}>Очистить историю и статистику</button>
+      )}
+    </div>
   );
 }

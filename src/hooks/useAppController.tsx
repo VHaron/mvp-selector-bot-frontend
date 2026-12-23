@@ -1,3 +1,5 @@
+import {getRoomCurrency} from '../utils'
+import {measure} from '../planning'
 import {demo,sample} from '../services/preview'
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import WebApp from '@twa-dev/sdk';
@@ -22,8 +24,8 @@ export function useAppController() {
   const [authStep, setAuthStep] = useState<'login' | 'mfa' | 'app' | 'site_select'>('login');
   const [sessionToken, setSessionToken] = useState<string | null>(localStorage.getItem('mvp_token'));
   
-  const [activeTab, setActiveTab] = useState<'search' | 'grid' | 'diary'>(() => {
-    return (localStorage.getItem('mvp_active_tab') as 'search' | 'grid' | 'diary') || 'search';
+  const [activeTab, setActiveTab] = useState<'search' | 'grid' | 'diary' | 'live'>(() => {
+    return (localStorage.getItem('mvp_active_tab') as 'search' | 'grid' | 'diary' | 'live') || 'search';
   });
   useEffect(() => {
     localStorage.setItem('mvp_active_tab', activeTab);
@@ -111,7 +113,9 @@ export function useAppController() {
 
   const [balances, setBalances] = useState<Record<string, number>>({});
   const [modalBalances, setModalBalances] = useState<Record<string, string>>({});
-  const totalBankroll = Object.values(balances).reduce((sum, val) => sum + (val || 0), 0);
+  const limitsNow=()=>JSON.parse(localStorage.getItem('mvp.limits')||'{}')
+ const convert=(room:string,n:number)=>n*(getRoomCurrency(room)==='€'?Number(limitsNow().rate)||1:1)
+ const totalBankroll=Object.entries(balances).reduce((sum,[room,val])=>sum+convert(room,val||0),0)
 
   const updateBalance = (roomName: string, value: string) => {
     const num = parseFloat(value);
@@ -131,7 +135,7 @@ export function useAppController() {
 
   const openFinishModal = () => {
     const initialModalState: Record<string, string> = {};
-    selectedRooms.forEach(id => {
+    Object.keys(ROOMS).forEach(id => {
       const roomName = ROOMS[id];
       initialModalState[roomName] = balances[roomName] !== undefined ? String(balances[roomName]) : '';
     });
@@ -410,11 +414,11 @@ export function useAppController() {
     Object.entries(modalBalances).forEach(([roomName, valStr]) => {
       const val = parseFloat(valStr) || 0;
       newBalances[roomName] = val;
-      newTotalBankroll += val;
+      newTotalBankroll += convert(roomName,val);
     });
 
     const profit = newTotalBankroll - totalBankroll;
-    const cashes = totalBuyin + profit;
+    const totalBuyin=measure(grid,limitsNow()).cost;const cashes = totalBuyin + profit;
 
     const s: SessionData = { id: uuidv4(), date: new Date().toLocaleDateString('ru-RU'), total_buyin: totalBuyin, total_cashes: cashes >= 0 ? cashes : 0, profit: profit, tournaments_count: grid.length };
 
