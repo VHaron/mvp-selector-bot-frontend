@@ -70,3 +70,9 @@ const rooms = [...Array(57).fill("Winamax.fr"), ...Array(3).fill("winamax.fr"), 
 assert.equal(new Set(rooms.map(roomKey)).size, 2);
 assert.equal(rooms.filter(r => roomKey(r) === roomKey(" Winamax.fr ")).length, 60);
 assert.notEqual(roomKey("PokerStars.es"), roomKey("PokerStars.com"));
+
+const { durationMs } = load(path.resolve("src/utils"));
+for (const value of ["03:30", "3:30:00", "3,500", "3 ч 30 мин", "210 мин", 3.5])
+  assert.equal(durationMs(value), 12600000);
+assert.equal(durationMs("3:99"), 0);
+assert.equal(measure([{...a,duration:"03:30"}],{}).last - measure([a],{}).first,12600000);

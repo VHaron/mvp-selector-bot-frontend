@@ -740,10 +740,11 @@ select {
 .panel .swap button {
   margin-top: 6px;
 }
+.studio .curve .bars { overflow: visible; min-width: 0; }
 .studio .bars button {
   flex: 1;
   padding: 5px 2px;
-  min-width: 44px;
+  min-width: 0;
   flex-direction: column;
   justify-content: end;
   gap: 0;

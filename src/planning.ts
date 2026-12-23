@@ -1,5 +1,6 @@
 import type { Tournament as T } from "./types";
 import {
+  durationMs,
   getLocalTimeDate,
   getRoomCurrency,
   getTournamentFormats,
@@ -36,7 +37,7 @@ export const price = (t: T, l: Limits) =>
   parseNum(t.buyin) *
   (getRoomCurrency(t.room) === "€" ? Number(l.rate) || 1 : 1);
 export const end = (t: T) =>
-  start(t) + Math.max(0, parseNum(t.duration)) * 3600000;
+  start(t) + durationMs(t.duration);
 export const same = (a: T, b: T) => getUniqueId(a) === getUniqueId(b);
 export function measure(g: T[], l: Limits) {
   const cost = g.reduce((s, t) => s + price(t, l), 0),
@@ -91,7 +92,7 @@ export function measure(g: T[], l: Limits) {
   if (l.finish && last > new Date(l.finish).getTime())
     errors.push("Финиш после " + clock(new Date(l.finish).getTime()));
   const missing = g.filter(
-    (t) => !t.time_start || parseNum(t.duration) <= 0,
+    (t) => !t.time_start || durationMs(t.duration) <= 0,
   ).length;
   if (missing && (l.tables || l.finish)) errors.push("Неизвестна длительность");
   return {

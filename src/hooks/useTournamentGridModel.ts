@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import type { Tournament } from '../types';
 import { ROOMS } from '../constants';
-import { getLocalTimeDate, isPlayed, parseNum } from '../utils';
+import { durationMs, getLocalTimeDate, isPlayed, parseNum } from '../utils';
 
 type SortOrder = 'time' | 'buyin' | 'ev' | 'tier';
 
@@ -19,9 +19,9 @@ function tier(tournament: Tournament) {
 function sessionEndTime(items: Tournament[]) {
   let latest = 0;
   items.forEach(item => {
-    if (!item.time_start || !item.duration) return;
+    if (!item.time_start || !durationMs(item.duration)) return;
     const start = getLocalTimeDate(item.time_start, item.day_week, item.room).getTime();
-    const end = start + parseFloat(item.duration.replace(',', '.')) * 60 * 60000;
+    const end = start + durationMs(item.duration);
     if (end > latest) latest = end;
   });
   if (!latest) return '--:--';
@@ -32,9 +32,9 @@ function sessionEndTime(items: Tournament[]) {
 function peakTables(items: Tournament[]) {
   const events: { time: number; type: number }[] = [];
   items.forEach(item => {
-    if (!item.time_start || !item.duration) return;
+    if (!item.time_start || !durationMs(item.duration)) return;
     const start = getLocalTimeDate(item.time_start, item.day_week, item.room).getTime();
-    const end = start + parseFloat(item.duration.replace(',', '.')) * 60 * 60000;
+    const end = start + durationMs(item.duration);
     events.push({ time: start, type: 1 }, { time: end, type: -1 });
   });
   events.sort((a, b) => a.time === b.time ? a.type - b.type : a.time - b.time);

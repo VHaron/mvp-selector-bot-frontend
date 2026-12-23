@@ -122,3 +122,13 @@ export const isStartedTooLongAgo = (timeString: string, dayWeekStr?: string, roo
 };
 
 export const roomKey = (room: string) => room.trim().toLowerCase();
+
+export function durationMs(value: string | number | null | undefined) {
+  const raw = String(value ?? '').trim().toLowerCase().replace(',', '.');
+  const clock = raw.match(/^(\d+):([0-5]\d)(?::([0-5]\d))?$/);
+  if (clock) return (+clock[1] * 3600 + +clock[2] * 60 + Number(clock[3] || 0)) * 1000;
+  const parts = raw.match(/^(?:(\d+(?:\.\d+)?)\s*(?:ч(?:ас(?:а|ов)?)?\.?|h))?\s*(?:(\d+(?:\.\d+)?)\s*(?:мин(?:ут[аы]?)?\.?|м|m|min))?$/);
+  if (parts) return Math.round((Number(parts[1] || 0) * 60 + Number(parts[2] || 0)) * 60000);
+  // Bare numbers in the schedule represent decimal hours.
+  return /^\d+(?:\.\d+)?$/.test(raw) ? Math.round(Number(raw) * 3600000) : 0;
+}
