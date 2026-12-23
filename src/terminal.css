@@ -867,3 +867,13 @@ select {
     display: none;
   }
 }
+
+.studio header { flex-wrap: wrap; }
+.studio .plan-controls { display: flex; gap: 8px; margin-right: auto; }
+.studio .plan-controls button { border: 1px solid var(--line); }
+.studio .plan-controls .limits-trigger { background: var(--accent); color: #111514; font-weight: 600; }
+.studio .plan-controls .limits-trigger:hover { background: #ccffa0; }
+@media(max-width: 640px) {
+  .studio .plan-controls { order: 3; width: 100%; }
+  .studio .plan-controls button { flex: 1; justify-content: center; }
+}

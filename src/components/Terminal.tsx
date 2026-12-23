@@ -139,6 +139,7 @@ export function Terminal({ c }: { c: Controller }) {
                   ? "Дневник и банкролл"
                   : "Расписание"}
           </h1>
+          {!live && activeTab !== "diary" && plan.controls}
           {activeTab === "search" && (
             <button onClick={reset} title="Сбросить фильтры">
               <RotateCcw size={15} />
@@ -619,3 +620,4 @@ export function Terminal({ c }: { c: Controller }) {
     </div>
   );
 }
+

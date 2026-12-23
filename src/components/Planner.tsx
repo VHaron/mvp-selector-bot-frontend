@@ -141,10 +141,9 @@ export function usePlanner(c: C) {
           limits,
         )
       : [];
-  const head = (
-    <>
-      <div className="actions">
-        <button onClick={() => open("limits")}>
+  const controls = (
+      <div className="plan-controls">
+        <button className="limits-trigger" onClick={() => {peek(null);open("limits")}}>
           Лимиты · {Object.values(limits).filter(Boolean).length}
         </button>
         <button
@@ -156,6 +155,9 @@ export function usePlanner(c: C) {
           Сравнить
         </button>
       </div>
+  );
+  const head = (
+    <>
       <small>
         1 € = {limits.rate || "1"} $ {!limits.rate && "· условно"}
         {limits.reserve ? " · С резервом " + usd(base.budget) : ""}
@@ -320,5 +322,6 @@ export function usePlanner(c: C) {
       </div>
     </div>
   );
-  return { base, head, dialog, limits, toggle, bulk, peek, tell };
+  return { base, controls, head, dialog, limits, toggle, bulk, peek, tell };
 }
+

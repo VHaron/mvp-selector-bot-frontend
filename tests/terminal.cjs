@@ -100,6 +100,7 @@ const type = async (input, text) => {
   );
   await tick();
   assert(get(".forecast"));
+  assert(get("header .limits-trigger"));
   await click("Лимиты · 0");
   await type(all(".panel input")[3], "6");
   await type(get('input[placeholder="Название профиля"]'), "six");
@@ -171,3 +172,4 @@ const type = async (input, text) => {
   console.log(e.stack.slice(0, 350));
   process.exit(1);
 });
+
