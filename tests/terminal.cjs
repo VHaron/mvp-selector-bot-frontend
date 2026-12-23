@@ -103,6 +103,15 @@ const type = async (input, text) => {
     .querySelector("button")
     .click();
   await tick();
+  assert(!get(".options"));
+  const dates = all('.schedule-range input');
+  assert.equal(dates.length,2);
+  await click("Завтра");
+  assert(dates[0].value && dates[1].value > dates[0].value);
+  await click("Любая дата");
+  assert(dates.every(input => !input.value));
+  assert(get('.schedule-range button[type=submit]').textContent.includes("Найти"));
+  console.log("DATES PASS");
   await click("Параметры");
   await click("Компактные строки");
   assert.equal(get(".studio").dataset.density, "compact");

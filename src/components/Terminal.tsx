@@ -444,32 +444,33 @@ export function Terminal({ c }: { c: Controller }) {
                       В сетке · {grid.length}
                     </button>
                   </div>
+                  <form className="schedule-range" aria-label="Период расписания"
+                    onSubmit={event => {
+                      event.preventDefault();
+                      if (c.loading) return;
+                      page();
+                      c.fetchTournaments();
+                    }}>
+                    <div className="range-shortcuts">
+                      <button type="button" onClick={() => c.setPresetDate("today")}>Сегодня</button>
+                      <button type="button" onClick={() => c.setPresetDate("tomorrow")}>Завтра</button>
+                      <button type="button" aria-pressed={!c.dateFrom && !c.dateTo}
+                        onClick={() => c.setPresetDate("clear")}>Любая дата</button>
+                    </div>
+                    <label>С
+                      <input type="datetime-local" value={c.dateFrom}
+                        onChange={e => c.setDateFrom(e.target.value)} />
+                    </label>
+                    <label>До
+                      <input type="datetime-local" value={c.dateTo} min={c.dateFrom || undefined}
+                        onChange={e => c.setDateTo(e.target.value)} />
+                    </label>
+                    <button type="submit" disabled={c.loading} title={demo ? "Применить фильтры" : "Загрузить из Глобуса"}>
+                      <Search size={15} /> {c.loading ? "Поиск…" : "Найти"}
+                    </button>
+                  </form>
                   {expanded && (
                     <div className="options">
-                      <div>
-                        <button onClick={() => c.setPresetDate("today")}>
-                          Сегодня
-                        </button>
-                        <button onClick={() => c.setPresetDate("tomorrow")}>
-                          Завтра
-                        </button>
-                        <button onClick={() => c.setPresetDate("clear")}>
-                          Любая дата
-                        </button>
-                        <input
-                          aria-label="С"
-                          type="datetime-local"
-                          value={c.dateFrom}
-                          onChange={(e) => c.setDateFrom(e.target.value)}
-                        />
-                        <input
-                          aria-label="До"
-                          type="datetime-local"
-                          value={c.dateTo}
-                          onChange={(e) => c.setDateTo(e.target.value)}
-                        />
-                      </div>
-
                       <div>
                         <button onClick={() => plan.bulk("top")}>
                           + Первый приоритет
@@ -489,33 +490,8 @@ export function Terminal({ c }: { c: Controller }) {
                         >
                           Компактные строки
                         </button>
-                        <button
-                          className="finish"
-                          onClick={() => {
-                            page();
-                            c.fetchTournaments();
-                          }}
-                          disabled={c.loading}
-                        >
-                          Найти
-                        </button>
                       </div>
-                      {demo && (
-                        <small>
-                          Демо · Даты, структуры и приоритеты применяются по
-                          кнопке «Найти».
-                        </small>
-                      )}
                     </div>
-                  )}
-                  {!demo && (
-                    <button
-                      className="finish"
-                      onClick={c.fetchTournaments}
-                      disabled={c.loading}
-                    >
-                      Загрузить из Глобуса
-                    </button>
                   )}
                 </>
               )}
