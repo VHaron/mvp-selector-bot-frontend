@@ -121,3 +121,4 @@ export const isStartedTooLongAgo = (timeString: string, dayWeekStr?: string, roo
   return getDiffMins(timeString, dayWeekStr, roomName) < -15; 
 };
 
+export const roomKey = (room: string) => room.trim().toLowerCase();

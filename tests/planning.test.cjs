@@ -65,3 +65,8 @@ const midnight = measure(
 );
 assert.equal(midnight.peak, 2);
 console.log("PASS · planning");
+const { roomKey } = load(path.resolve("src/utils"));
+const rooms = [...Array(57).fill("Winamax.fr"), ...Array(3).fill("winamax.fr"), "iPoker"];
+assert.equal(new Set(rooms.map(roomKey)).size, 2);
+assert.equal(rooms.filter(r => roomKey(r) === roomKey(" Winamax.fr ")).length, 60);
+assert.notEqual(roomKey("PokerStars.es"), roomKey("PokerStars.com"));

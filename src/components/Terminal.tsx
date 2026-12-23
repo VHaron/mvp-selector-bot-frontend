@@ -22,6 +22,7 @@ import type { useAppController } from "../hooks/useAppController";
 import { ROOMS } from "../constants";
 import type { Tournament } from "../types";
 import {
+  roomKey,
   cleanTournamentName,
   formatLocalTime,
   getLocalDayWeek,
@@ -43,7 +44,12 @@ function RoomTabs({label, items, active, select}: {
   select: (room: string) => void;
 }) {
   const counts = new Map<string, number>();
-  for (const {room} of items) counts.set(room, (counts.get(room) ?? 0) + 1);
+  const labels = new Map<string, string>();
+  for (const {room} of items) {
+    const key = roomKey(room);
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+    if (!labels.has(key)) labels.set(key, room.trim());
+  }
   if (!counts.size && !active) return null;
   if (active && !counts.has(active)) counts.set(active, 0);
   return (
@@ -51,7 +57,7 @@ function RoomTabs({label, items, active, select}: {
       {["", ...Array.from(counts.keys()).sort()].map(room => (
         <button key={room} aria-pressed={active === room}
           onClick={() => select(room === active ? "" : room)}>
-          {room || "Все"} <span>{room ? counts.get(room) : items.length}</span>
+          {labels.get(room) || room || "Все"} <span>{room ? counts.get(room) : items.length}</span>
         </button>
       ))}
     </div>
@@ -87,8 +93,8 @@ export function Terminal({ c }: { c: Controller }) {
   const viewing = activeTab === "grid";
   const [side, setSide] = useState("");
   useEffect(() => {
-    if (side && !grid.some(t => t.room === side)) setSide("");
-    if (group && !grid.some(t => t.room === group)) groupBy("");
+    if (side && !grid.some(t => roomKey(t.room) === side)) setSide("");
+    if (group && !grid.some(t => roomKey(t.room) === group)) groupBy("");
   }, [grid, side, group]);
   const sorted = [...grid].sort((a, b) => start(a) - start(b));
   const ids = new Set(grid.map(getUniqueId));
@@ -97,7 +103,7 @@ export function Terminal({ c }: { c: Controller }) {
     : c.roomCandidates;
   const list = viewing
     ? group
-      ? c.displayGrid.filter((t) => t.room === group)
+      ? c.displayGrid.filter((t) => roomKey(t.room) === group)
       : c.displayGrid
     : only
       ? c.filteredTournaments.filter((t) => ids.has(getUniqueId(t)))
@@ -207,7 +213,7 @@ export function Terminal({ c }: { c: Controller }) {
               {plan.head}
               <RoomTabs label="Румы моей сетки" items={grid} active={side} select={setSide} />
               <div className="slip" key={side}>
-                {sorted.filter(t => !side || t.room === side).map((t) => (
+                {sorted.filter(t => !side || roomKey(t.room) === side).map((t) => (
                   <button
                     key={getUniqueId(t)}
                     onClick={() => plan.toggle(t)}

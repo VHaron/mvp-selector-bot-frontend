@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import type { Tournament } from '../types';
-import { isStartedTooLongAgo, parseNum } from '../utils';
+import { roomKey, isStartedTooLongAgo, parseNum } from '../utils';
 
 function tierId(item: Tournament) {
   const buyin = parseNum(item.buyin);
@@ -45,7 +45,7 @@ export function useTournamentSearchModel({
   [availableTournamentsForFilter, minBuyin, maxBuyin, minEv, sortOrder]);
 
   const filteredTournaments = useMemo(() => searchActiveRoom
-    ? roomCandidates.filter(t => t.room === searchActiveRoom)
+    ? roomCandidates.filter(t => roomKey(t.room) === roomKey(searchActiveRoom))
     : roomCandidates, [roomCandidates, searchActiveRoom]);
 
   const totalPages = Math.ceil(filteredTournaments.length / pageSize) || 1;
