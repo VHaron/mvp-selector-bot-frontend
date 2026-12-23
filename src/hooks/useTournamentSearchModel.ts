@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import type { Tournament } from '../types';
-import { isStartedTooLongAgo, parseNum } from '../utils';
+import { roomGroupName, isStartedTooLongAgo, parseNum } from '../utils';
 
 function tierId(item: Tournament) {
   const buyin = parseNum(item.buyin);
@@ -31,13 +31,13 @@ export function useTournamentSearchModel({
   [tournaments, isRoomAllowed]);
 
   const activeRoomsForFilter = useMemo(() =>
-    Array.from(new Set(availableTournamentsForFilter.map(item => item.room))).sort(),
+    Array.from(new Set(availableTournamentsForFilter.map(item => roomGroupName(item.room)))).sort(),
   [availableTournamentsForFilter]);
 
   const filteredTournaments = useMemo(() => tournaments
     .filter(item => {
       if (isStartedTooLongAgo(item.time_start, item.day_week, item.room) || !isRoomAllowed(item.room)) return false;
-      if (searchActiveRoom && item.room !== searchActiveRoom) return false;
+      if (searchActiveRoom && roomGroupName(item.room) !== searchActiveRoom) return false;
       const buyin = parseNum(item.buyin);
       return buyin >= minBuyin && buyin <= maxBuyin && parseNum(item.ev_mtt) >= minEv;
     })

@@ -1,5 +1,8 @@
 import type { Tournament } from './types';
-import { ROOMS } from './constants';
+import { ROOMS, ROOM_DOMAINS } from './constants';
+
+export const roomGroupName = (name: string) =>
+  name?.trim().toLowerCase() === ROOM_DOMAINS['251'] ? ROOM_DOMAINS['251'] : name;
 
 export const getRoomCurrency = (roomName: string) => {
   const roomId = getRoomIdByName(roomName);

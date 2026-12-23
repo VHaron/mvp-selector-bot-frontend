@@ -5,7 +5,7 @@ import { SearchTournamentCard } from './SearchTournamentCard';
 import { FineFiltersModal } from './FineFiltersModal';
 import { DiaryPanel } from './DiaryPanel';
 import { ROOMS, ROOM_DOMAINS } from '../constants';
-import { getRoomCurrency, getRoomIdByName, parseNum, getUniqueId, cleanTournamentName } from '../utils';
+import { roomGroupName, getRoomCurrency, getRoomIdByName, parseNum, getUniqueId, cleanTournamentName } from '../utils';
 import { RoomBadge } from './RoomBadge';
 import { SavedGridModals } from './SavedGridModals';
 
@@ -215,7 +215,7 @@ export function AppLayout(props: AppController) {
                       </button>
                       
                       {activeRoomsForFilter.map(room => {
-                        const roomTournaments = availableTournamentsForFilter.filter(t => t.room === room);
+                        const roomTournaments = availableTournamentsForFilter.filter(t => roomGroupName(t.room) === room);
                         const count = roomTournaments.length;
                         const roomSum = roomTournaments.reduce((sum, t) => sum + parseNum(t.buyin), 0);
                         const currency = getRoomCurrency(room);

@@ -2,7 +2,7 @@ import type { Dispatch, RefObject, SetStateAction, ReactNode } from 'react';
 import { ListTodo, Wallet, ArrowUpDown, Layers, Trash2, ChevronDown } from 'lucide-react';
 import type { Tournament } from '../types';
 import { RoomBadge } from './RoomBadge';
-import { getRoomCurrency, getUniqueId, parseNum } from '../utils';
+import { roomGroupName, getRoomCurrency, getUniqueId, parseNum } from '../utils';
 
 type SortOrder = 'time' | 'buyin' | 'ev' | 'tier';
 type Props = {
@@ -119,16 +119,16 @@ export function GridPanel(props: Props) {
               <div className="flex items-center gap-2 min-w-0">
                 <RoomBadge roomName={gridActiveRoom || activeGridRooms[0] || ''} getRoomStyle={getRoomStyle} />
                 <span className="text-emerald-400 font-black">
-                  {getRoomCurrency(gridActiveRoom || activeGridRooms[0] || '')}{displayGrid.filter(t => t.room === (gridActiveRoom || activeGridRooms[0])).reduce((sum, t) => sum + parseNum(t.buyin), 0).toFixed(1)}
+                  {getRoomCurrency(gridActiveRoom || activeGridRooms[0] || '')}{displayGrid.filter(t => roomGroupName(t.room) === (gridActiveRoom || activeGridRooms[0])).reduce((sum, t) => sum + parseNum(t.buyin), 0).toFixed(1)}
                 </span>
-                <span className="truncate text-slate-400 font-normal">({displayGrid.filter(t => t.room === (gridActiveRoom || activeGridRooms[0])).length} турн.)</span>
+                <span className="truncate text-slate-400 font-normal">({displayGrid.filter(t => roomGroupName(t.room) === (gridActiveRoom || activeGridRooms[0])).length} турн.)</span>
               </div>
               <ChevronDown size={14} className={`transition-transform shrink-0 ${isGridRoomsOpen ? 'rotate-180 text-cyan-400' : 'text-slate-400'}`} />
             </button>
             {isGridRoomsOpen && (
               <div className="absolute top-full left-0 right-0 mt-1.5 bg-slate-950 border border-slate-800 rounded-2xl p-2 shadow-2xl z-50 space-y-1">
                 {activeGridRooms.map(room => {
-                  const roomTournaments = displayGrid.filter(t => t.room === room);
+                  const roomTournaments = displayGrid.filter(t => roomGroupName(t.room) === room);
                   const count = roomTournaments.length;
                   const roomSum = roomTournaments.reduce((sum, t) => sum + parseNum(t.buyin), 0);
                   const currency = getRoomCurrency(room);

@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import type { Tournament } from '../types';
 import { ROOMS } from '../constants';
-import { getLocalTimeDate, isPlayed, parseNum } from '../utils';
+import { roomGroupName, getLocalTimeDate, isPlayed, parseNum } from '../utils';
 
 type SortOrder = 'time' | 'buyin' | 'ev' | 'tier';
 
@@ -66,13 +66,13 @@ export function useTournamentGridModel(
     .map(item => ({ ...item, played: isPlayed(item.time_start, item.day_week, item.room) }))
     .sort((a, b) => a.played === b.played ? 0 : a.played ? 1 : -1), [sortedGrid]);
 
-  const activeGridRooms = useMemo(() => Array.from(new Set(displayGrid.map(item => item.room)))
+  const activeGridRooms = useMemo(() => Array.from(new Set(displayGrid.map(item => roomGroupName(item.room))))
     .sort((a, b) => Object.values(ROOMS).indexOf(a) - Object.values(ROOMS).indexOf(b)), [displayGrid]);
 
   const filteredGridBySelectedRoom = useMemo(() => {
     if (!groupByRoom) return displayGrid;
     const room = gridActiveRoom || activeGridRooms[0];
-    return room ? displayGrid.filter(item => item.room === room) : [];
+    return room ? displayGrid.filter(item => roomGroupName(item.room) === room) : [];
   }, [displayGrid, groupByRoom, gridActiveRoom, activeGridRooms]);
 
   const gridVariance = useMemo(() => {
